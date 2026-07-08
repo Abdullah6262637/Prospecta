@@ -5,12 +5,14 @@ import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.delay
 import org.junit.Test
 
 class MainScreenViewModelTest {
     @Test
     fun testInitialState() = runTest {
         val repository = DefaultDataRepository()
+        while (repository.players.value.isEmpty()) delay(10)
         val viewModel = MainScreenViewModel(repository)
         
         assertEquals(ActiveSection.HOME, viewModel.activeSection.first())
@@ -30,6 +32,7 @@ class MainScreenViewModelTest {
     @Test
     fun testCreateDraftReport() = runTest {
         val repository = DefaultDataRepository()
+        while (repository.players.value.isEmpty()) delay(10)
         val viewModel = MainScreenViewModel(repository)
         
         val player = viewModel.players.first().first { !it.isDiscovered }

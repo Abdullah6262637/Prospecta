@@ -12,6 +12,10 @@ enum class ActiveSection {
 
 class MainScreenViewModel(private val repository: DataRepository) : ViewModel() {
 
+    fun initContext(context: android.content.Context) {
+        repository.initContext(context)
+    }
+
     private val _activeSection = MutableStateFlow(ActiveSection.HOME)
     val activeSection: StateFlow<ActiveSection> = _activeSection.asStateFlow()
 
@@ -86,6 +90,14 @@ class MainScreenViewModel(private val repository: DataRepository) : ViewModel() 
         repository.advanceDay()
     }
 
+    fun togglePlayerWatchlist(playerId: String) {
+        repository.togglePlayerWatchlist(playerId)
+        val currentSelected = _selectedPlayer.value
+        if (currentSelected?.id == playerId) {
+            _selectedPlayer.value = repository.players.value.find { it.id == playerId }
+        }
+    }
+
     fun createProfile(name: String, agency: String, nationality: String, flagCode: String, specialty: String, scoutingMode: ScoutingMode) {
         repository.setupProfile(name, agency, nationality, flagCode, specialty, scoutingMode)
         _activeSection.value = ActiveSection.HOME
@@ -109,6 +121,10 @@ class MainScreenViewModel(private val repository: DataRepository) : ViewModel() 
 
     fun updateScoutingMode(mode: ScoutingMode) {
         repository.updateScoutingMode(mode)
+    }
+
+    fun updateSoundEnabled(enabled: Boolean) {
+        repository.updateSoundEnabled(enabled)
     }
 
     fun hireStaff(staffId: String): Boolean {

@@ -23,11 +23,11 @@ fun SettingsScreen(
     profile: ScoutProfile,
     onUpdateBackgroundOpacity: (Float) -> Unit,
     onUpdateScoutingMode: (ScoutingMode) -> Unit,
+    onUpdateSoundEnabled: (Boolean) -> Unit,
     onResetCareer: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var notificationsEnabled by remember { mutableStateOf(true) }
-    var soundEnabled by remember { mutableStateOf(true) }
     var isEnglish by remember { mutableStateOf(false) }
 
     Column(
@@ -92,8 +92,8 @@ fun SettingsScreen(
                         Text("Tıklama ve seviye atlama ses efektleri.", color = TextSecondary, fontSize = 11.sp)
                     }
                     Switch(
-                        checked = soundEnabled,
-                        onCheckedChange = { soundEnabled = it },
+                        checked = profile.soundEnabled,
+                        onCheckedChange = onUpdateSoundEnabled,
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = BackgroundDark,
                             checkedTrackColor = MutedGold,

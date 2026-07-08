@@ -115,6 +115,7 @@ fun HomeScreen(
                 CalendarContinueCard(
                     currentDate = currentDate,
                     onContinueClick = onContinueClick,
+                    isBankrupt = profile.isBankrupt,
                     modifier = Modifier
                         .weight(0.48f)
                         .fadeInSlideUp(delayMs = 550)
@@ -780,6 +781,7 @@ fun NewsInboxCard(
 fun CalendarContinueCard(
     currentDate: String,
     onContinueClick: () -> Unit,
+    isBankrupt: Boolean,
     modifier: Modifier = Modifier
 ) {
     GlassCard(modifier = modifier) {
@@ -828,7 +830,12 @@ fun CalendarContinueCard(
 
             Button(
                 onClick = onContinueClick,
-                colors = ButtonDefaults.buttonColors(containerColor = AccentYellow),
+                enabled = !isBankrupt,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isBankrupt) AccentRed else AccentYellow,
+                    disabledContainerColor = AccentRed.copy(alpha = 0.3f),
+                    disabledContentColor = TextSecondary
+                ),
                 shape = RoundedCornerShape(6.dp),
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
@@ -840,8 +847,8 @@ fun CalendarContinueCard(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "DEVAM ET",
-                        color = BackgroundDark,
+                        text = if (isBankrupt) "İFLAS DURUMU" else "DEVAM ET",
+                        color = if (isBankrupt) TextPrimary else BackgroundDark,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp

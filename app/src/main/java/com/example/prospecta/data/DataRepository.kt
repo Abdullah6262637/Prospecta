@@ -3,6 +3,11 @@ package com.example.prospecta.data
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.random.Random
@@ -34,6 +39,10 @@ interface DataRepository {
     fun updateScoutingMode(mode: ScoutingMode)
     fun hireStaff(staffId: String): Boolean
     fun fireStaff(staffId: String)
+    fun initContext(context: android.content.Context)
+    fun saveGame(context: android.content.Context)
+    fun loadGame(context: android.content.Context)
+    fun updateSoundEnabled(enabled: Boolean)
 }
 
 class DefaultDataRepository : DataRepository {
@@ -80,8 +89,13 @@ class DefaultDataRepository : DataRepository {
 
     private fun setupInitialData() {
         // Initial Watchlist & Discovered Players
-        val initialPlayers = generateUnlicensedPlayers()
-        _players.value = initialPlayers
+        CoroutineScope(Dispatchers.Default).launch {
+            val initialPlayers = generateUnlicensedPlayers()
+            _players.value = initialPlayers
+            if (initialPlayers.isNotEmpty()) {
+                createDraftReport(initialPlayers[0]) // João Pedro draft
+            }
+        }
 
         // Clubs
         _clubs.value = listOf(
@@ -135,9 +149,6 @@ class DefaultDataRepository : DataRepository {
 
         // Initialize master staff list
         _staff.value = generateMasterStaffList()
-
-        // Automatically create a few draft reports
-        createDraftReport(initialPlayers[0]) // João Pedro draft
     }
 
     override fun travelTo(destination: TravelDestination): Boolean {
@@ -156,10 +167,11 @@ class DefaultDataRepository : DataRepository {
         val costMultiplier = if (currentProfile.scoutingMode == ScoutingMode.FREE_SEARCH) 2.0 else 1.0
         val actualTravelCost = destination.travelCost * costMultiplier * discountMultiplier
 
-        if (currentProfile.balance >= actualTravelCost) {
-            // Deduct cost
+        if (currentProfile.balance >= actualTravelCost && currentProfile.energy >= destination.energyCost) {
+            // Deduct cost and energy
             _profile.value = currentProfile.copy(
-                balance = currentProfile.balance - actualTravelCost
+                balance = currentProfile.balance - actualTravelCost,
+                energy = currentProfile.energy - destination.energyCost
             )
             // Mark destination visited
             _destinations.value = _destinations.value.map {
@@ -168,7 +180,7 @@ class DefaultDataRepository : DataRepository {
             _currentActiveCountry.value = destination.countryName
 
             // Generate travel news
-            addNewsItem("${destination.countryName} ülkesine yeni scouting turu başladı. Seyahat maliyeti: €${actualTravelCost.toInt()}", "BÖLGESEL")
+            addNewsItem("${destination.countryName} ülkesine yeni scouting turu başladı. Seyahat maliyeti: €${actualTravelCost.toInt()}, Enerji: -${destination.energyCost}", "BÖLGESEL")
 
             // Automatically discover a subset of 80 players in this country
             var discoveredCount = 0
@@ -178,6 +190,7 @@ class DefaultDataRepository : DataRepository {
                     player.copy(isDiscovered = true)
                 } else player
             }
+            triggerAutoSave()
             return true
         }
         return false
@@ -196,6 +209,7 @@ class DefaultDataRepository : DataRepository {
                 qualityScore = calculateQuality(player.technical, player.physical, player.mental, player)
             )
             _reports.value = listOf(newReport) + _reports.value
+            triggerAutoSave()
         }
     }
 
@@ -212,6 +226,7 @@ class DefaultDataRepository : DataRepository {
                 )
             } else report
         }
+        triggerAutoSave()
     }
 
     private fun calculateQuality(tech: Int, phys: Int, mental: Int, player: Player): Int {
@@ -234,15 +249,29 @@ class DefaultDataRepository : DataRepository {
 
         // Travel news and logs
         addNewsItem("${club.name} kulübüne ${report.player.name} için hazırlanan scout raporu gönderildi.", "TRANSFER")
+        triggerAutoSave()
         return true
     }
 
     override fun togglePlayerWatchlist(playerId: String) {
-        // Watchlist feature can just toggle player discovery state or a custom local attribute
-        // For simplicity, we track compatibility or custom tags.
+        _players.value = _players.value.map { player ->
+            if (player.id == playerId) {
+                val newWatchlist = !player.isWatchlisted
+                val statusText = if (newWatchlist) "takip listesine eklendi" else "takip listesinden çıkarıldı"
+                addNewsItem("TAKİP LİSTESİ: ${player.name} $statusText.", "GÖZLEM")
+                player.copy(isWatchlisted = newWatchlist)
+            } else player
+        }
+        triggerAutoSave()
     }
 
     override fun advanceDay() {
+        val profileVal = _profile.value
+        if (profileVal.isBankrupt) {
+            addNewsItem("HATA: İflas durumundasınız! Gün ilerletemezsiniz. Lütfen kariyerinizi sıfırlayın.", "KARİYER")
+            return
+        }
+
         // Increase calendar
         val days = listOf(
             "12 Mayıs 2025", "13 Mayıs 2025", "14 Mayıs 2025", "15 Mayıs 2025",
@@ -276,13 +305,12 @@ class DefaultDataRepository : DataRepository {
         }
 
         // Profile updates: Daily fee €250 + hired staff salaries deducted
-        val profileVal = _profile.value
         val staffList = _staff.value
         val hiredStaff = staffList.filter { it.isHired }
         val dailyStaffSalaries = hiredStaff.sumOf { it.salary }
         val totalDeduction = 250.0 + dailyStaffSalaries
         val newBalance = (profileVal.balance - totalDeduction).coerceAtLeast(0.0)
-        val newEnergy = 100
+        val newEnergy = profileVal.maxEnergy
 
         if (dailyStaffSalaries > 0.0) {
             addNewsItem("MAAŞ ÖDEMESİ: Ekibinizdeki ${hiredStaff.size} çalışana toplam €${dailyStaffSalaries.toInt()} günlük maaş ödendi.", "KARİYER")
@@ -336,23 +364,32 @@ class DefaultDataRepository : DataRepository {
             currentLevel += 1
             currentXp -= maxXp
             maxXp = (maxXp * 1.2).toInt() // increase xp bracket
-            addNewsItem("KUTLAMA: Emir Yılmaz seviye atladı! Yeni Seviye: $currentLevel", "KARİYER")
+            addNewsItem("KUTLAMA: ${profileVal.name} seviye atladı! Yeni Seviye: $currentLevel", "KARİYER")
         }
 
+        val finalBalance = newBalance + bonusMoney
+        val isBankrupt = finalBalance <= 0.0
+
         _profile.value = profileVal.copy(
-            balance = newBalance + bonusMoney,
+            balance = finalBalance,
             energy = newEnergy,
             xp = currentXp,
             level = currentLevel,
             maxXp = maxXp,
             reputation = (profileVal.reputation + reputationGain).coerceIn(0, 100),
-            reputationChange = reputationGain
+            reputationChange = reputationGain,
+            isBankrupt = isBankrupt
         )
+
+        if (isBankrupt) {
+            addNewsItem("İFLAS: Bütçeniz tamamen tükendi ve ajansınız iflas etti! Lütfen yeni kariyere başlayın.", "KARİYER")
+        }
 
         // Occasionally generate new messages/opportunities
         if (Random.nextDouble() < 0.4) {
             generateOpportunityMessage()
         }
+        triggerAutoSave()
     }
 
     private fun generateOpportunityMessage() {
@@ -386,6 +423,20 @@ class DefaultDataRepository : DataRepository {
             "FİZİKSEL" -> "Fiziksel Analist"
             else -> "Taktik Dehası"
         }
+        val bonusBalance = when (specialtyBonus) {
+            "TEKNİK" -> 60000.0
+            "FİZİKSEL" -> 55000.0
+            else -> 50000.0
+        }
+        val bonusRep = when (specialtyBonus) {
+            "TEKNİK" -> 15
+            "TAKTİK" -> 20
+            else -> 10
+        }
+        val bonusEnergy = when (specialtyBonus) {
+            "FİZİKSEL" -> 120
+            else -> 100
+        }
         _profile.value = ScoutProfile(
             name = name,
             title = title,
@@ -396,19 +447,25 @@ class DefaultDataRepository : DataRepository {
             level = 1,
             xp = 0,
             maxXp = 1000,
-            energy = 100,
-            maxEnergy = 100,
-            balance = 50000.0,
-            reputation = 10,
+            energy = bonusEnergy,
+            maxEnergy = bonusEnergy,
+            balance = bonusBalance,
+            reputation = bonusRep,
             reputationChange = 0,
             scoutingMode = scoutingMode,
             backgroundOpacity = 0.5f
         )
+        triggerAutoSave()
     }
 
     override fun resetProfile() {
-        _profile.value = _profile.value.copy(isSetup = false, hiredStaffIds = emptyList())
-        _staff.value = _staff.value.map { it.copy(isHired = false) }
+        _profile.value = ScoutProfile()
+        _reports.value = emptyList()
+        _currentDate.value = "12 Mayıs 2025"
+        _currentDayIndex.value = 0
+        _currentActiveCountry.value = "Brezilya"
+        setupInitialData()
+        triggerAutoSave()
     }
 
     override fun cancelReset() {
@@ -417,10 +474,17 @@ class DefaultDataRepository : DataRepository {
 
     override fun updateBackgroundOpacity(opacity: Float) {
         _profile.value = _profile.value.copy(backgroundOpacity = opacity)
+        triggerAutoSave()
     }
 
     override fun updateScoutingMode(mode: ScoutingMode) {
         _profile.value = _profile.value.copy(scoutingMode = mode)
+        triggerAutoSave()
+    }
+
+    override fun updateSoundEnabled(enabled: Boolean) {
+        _profile.value = _profile.value.copy(soundEnabled = enabled)
+        triggerAutoSave()
     }
 
     override fun hireStaff(staffId: String): Boolean {
@@ -435,6 +499,7 @@ class DefaultDataRepository : DataRepository {
                 if (it.id == staffId) it.copy(isHired = true) else it
             }
             addNewsItem("EKİP GÜNCELLEMESİ: ${staffMember.title} ${staffMember.name} işe alındı.", "KARİYER")
+            triggerAutoSave()
             return true
         }
         return false
@@ -452,6 +517,7 @@ class DefaultDataRepository : DataRepository {
                 if (it.id == staffId) it.copy(isHired = false) else it
             }
             addNewsItem("EKİP GÜNCELLEMESİ: ${staffMember.title} ${staffMember.name} işten çıkarıldı.", "KARİYER")
+            triggerAutoSave()
         }
     }
 
@@ -699,4 +765,97 @@ class DefaultDataRepository : DataRepository {
         }
         return list
     }
+
+    private var appContext: android.content.Context? = null
+
+    override fun initContext(context: android.content.Context) {
+        appContext = context.applicationContext
+        loadGame(context)
+    }
+
+    private fun triggerAutoSave() {
+        appContext?.let { saveGame(it) }
+    }
+
+    override fun saveGame(context: android.content.Context) {
+        try {
+            val file = java.io.File(context.filesDir, "save_career.json")
+            val pList = _players.value
+            val data = SaveGameData(
+                profile = _profile.value,
+                reports = _reports.value,
+                messages = _messages.value,
+                news = _news.value,
+                currentDate = _currentDate.value,
+                currentDayIndex = _currentDayIndex.value,
+                currentActiveCountry = _currentActiveCountry.value,
+                discoveredPlayerIds = pList.filter { it.isDiscovered }.map { it.id },
+                watchlistedPlayerIds = pList.filter { it.isWatchlisted }.map { it.id },
+                hiredStaffIds = _profile.value.hiredStaffIds,
+                visitedDestinationNames = _destinations.value.filter { it.isVisited }.map { it.countryName },
+                matches = _matches.value
+            )
+            val jsonString = kotlinx.serialization.json.Json.encodeToString(data)
+            file.writeText(jsonString)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    override fun loadGame(context: android.content.Context) {
+        CoroutineScope(Dispatchers.Default).launch {
+            while (_players.value.isEmpty()) {
+                kotlinx.coroutines.delay(10)
+            }
+            try {
+                val file = java.io.File(context.filesDir, "save_career.json")
+                if (file.exists()) {
+                    val jsonString = file.readText()
+                    val data = kotlinx.serialization.json.Json.decodeFromString<SaveGameData>(jsonString)
+                    
+                    _profile.value = data.profile
+                    _reports.value = data.reports
+                    _messages.value = data.messages
+                    _news.value = data.news
+                    _currentDate.value = data.currentDate
+                    _currentDayIndex.value = data.currentDayIndex
+                    _currentActiveCountry.value = data.currentActiveCountry
+                    _matches.value = data.matches
+
+                    _destinations.value = _destinations.value.map { dest ->
+                        dest.copy(isVisited = data.visitedDestinationNames.contains(dest.countryName))
+                    }
+
+                    _staff.value = _staff.value.map { staff ->
+                        staff.copy(isHired = data.hiredStaffIds.contains(staff.id))
+                    }
+
+                    _players.value = _players.value.map { player ->
+                        player.copy(
+                            isDiscovered = data.discoveredPlayerIds.contains(player.id),
+                            isWatchlisted = data.watchlistedPlayerIds.contains(player.id)
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
 }
+
+@Serializable
+data class SaveGameData(
+    val profile: ScoutProfile,
+    val reports: List<ScoutReport>,
+    val messages: List<InboxMessage>,
+    val news: List<NewsItem>,
+    val currentDate: String,
+    val currentDayIndex: Int,
+    val currentActiveCountry: String,
+    val discoveredPlayerIds: List<String>,
+    val watchlistedPlayerIds: List<String>,
+    val hiredStaffIds: List<String>,
+    val visitedDestinationNames: List<String>,
+    val matches: List<UpcomingMatch>
+)

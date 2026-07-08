@@ -4,6 +4,7 @@ import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.delay
 import org.junit.Test
 
 class DataRepositoryTest {
@@ -22,6 +23,7 @@ class DataRepositoryTest {
     @Test
     fun testTravelToDestination() = runTest {
         val repository = DefaultDataRepository()
+        while (repository.players.value.isEmpty()) delay(10)
         repository.setupProfile("EMİR YILMAZ", "Serbest Scout", "Türkiye", "tr", "TEKNİK", ScoutingMode.AGENCY_NETWORK)
         val initialProfile = repository.profile.first()
         
@@ -33,7 +35,7 @@ class DataRepositoryTest {
         
         val updatedProfile = repository.profile.first()
         assertEquals(initialProfile.balance - argentina.travelCost, updatedProfile.balance)
-        assertEquals(100, updatedProfile.energy) // energy does not decrease anymore
+        assertEquals(initialProfile.maxEnergy - argentina.energyCost, updatedProfile.energy)
         assertEquals("Arjantin", repository.currentActiveCountry.first())
         
         // Discovered players should now contain Argentina players
@@ -45,6 +47,7 @@ class DataRepositoryTest {
     @Test
     fun testAdvanceDayTick() = runTest {
         val repository = DefaultDataRepository()
+        while (repository.players.value.isEmpty()) delay(10)
         repository.setupProfile("EMİR YILMAZ", "Serbest Scout", "Türkiye", "tr", "TEKNİK", ScoutingMode.AGENCY_NETWORK)
         val initialProfile = repository.profile.first()
         val initialDate = repository.currentDate.first()
@@ -63,6 +66,7 @@ class DataRepositoryTest {
     @Test
     fun testHireAndFireStaff() = runTest {
         val repository = DefaultDataRepository()
+        while (repository.players.value.isEmpty()) delay(10)
         repository.setupProfile("EMİR YILMAZ", "Serbest Scout", "Türkiye", "tr", "TEKNİK", ScoutingMode.FREE_SEARCH)
         
         val staffList = repository.staff.first()

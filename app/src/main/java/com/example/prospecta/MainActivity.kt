@@ -48,11 +48,21 @@ class MainActivity : ComponentActivity() {
     mediaPlayer?.setVolume(currentVolume, currentVolume)
   }
 
+  fun muteMusic(mute: Boolean) {
+    GameSettings.isMusicMuted = mute
+    if (mute) {
+      fadeOutMusic(1000)
+    } else {
+      fadeInMusic(1500)
+    }
+  }
+
   fun startMusic() {
     playTrack(currentTrackIndex)
   }
 
   private fun playTrack(index: Int) {
+    if (GameSettings.isMusicMuted) return
     mediaPlayer?.release()
     mediaPlayer = MediaPlayer.create(this, playlist[index]).apply {
       setOnCompletionListener {
@@ -65,6 +75,7 @@ class MainActivity : ComponentActivity() {
   }
 
   fun fadeInMusic(durationMs: Int = 2000) {
+    if (GameSettings.isMusicMuted) return
     if (mediaPlayer == null) {
       startMusic()
     } else if (mediaPlayer?.isPlaying == false) {
@@ -105,7 +116,9 @@ class MainActivity : ComponentActivity() {
 
   override fun onResume() {
     super.onResume()
-    mediaPlayer?.start()
+    if (!GameSettings.isMusicMuted) {
+      mediaPlayer?.start()
+    }
   }
 
   override fun onDestroy() {
@@ -113,4 +126,8 @@ class MainActivity : ComponentActivity() {
     mediaPlayer?.release()
     mediaPlayer = null
   }
+}
+
+object GameSettings {
+  var isMusicMuted: Boolean = false
 }

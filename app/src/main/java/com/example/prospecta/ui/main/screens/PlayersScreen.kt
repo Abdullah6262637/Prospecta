@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,20 +63,29 @@ fun PlayersScreen(
     players: List<Player>,
     selectedPlayer: Player?,
     onPlayerSelect: (Player?) -> Unit,
+    onToggleWatchlist: (Player) -> Unit,
     onCreateDraftClick: (Player) -> Unit,
     profile: ScoutProfile,
     staffList: List<StaffMember>,
     modifier: Modifier = Modifier
 ) {
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQueryInput by remember { mutableStateOf("") }
+    var searchQueryDebounced by remember { mutableStateOf("") }
     var selectedPositionFilter by remember { mutableStateOf("HEPSİ") }
+
+    LaunchedEffect(searchQueryInput) {
+        delay(300)
+        searchQueryDebounced = searchQueryInput
+    }
 
     val positions = listOf("HEPSİ", "SAN", "MDO", "STP", "SLA", "OOS")
 
-    val filteredPlayers = players.filter { player ->
-        (player.isDiscovered || searchQuery.isNotEmpty()) &&
-        (searchQuery.isEmpty() || player.name.contains(searchQuery, ignoreCase = true)) &&
-        (selectedPositionFilter == "HEPSİ" || player.position == selectedPositionFilter)
+    val filteredPlayers = remember(players, searchQueryDebounced, selectedPositionFilter) {
+        players.filter { player ->
+            (player.isDiscovered || searchQueryDebounced.isNotEmpty()) &&
+            (searchQueryDebounced.isEmpty() || player.name.contains(searchQueryDebounced, ignoreCase = true)) &&
+            (selectedPositionFilter == "HEPSİ" || player.position == selectedPositionFilter)
+        }
     }
 
     // Determine unlocks based on staff specialty
@@ -103,6 +113,7 @@ fun PlayersScreen(
                 isOvrUnlocked = isOvrUnlocked,
                 isStatsUnlocked = isStatsUnlocked,
                 isIntelUnlocked = isIntelUnlocked,
+                onToggleWatchlist = { onToggleWatchlist(selectedPlayer) },
                 modifier = Modifier.fillMaxSize()
             )
         } else {
@@ -125,8 +136,8 @@ fun PlayersScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
+                        value = searchQueryInput,
+                        onValueChange = { searchQueryInput = it },
                         placeholder = { Text("Oyuncu ismi ara...", color = TextSecondary, fontSize = 12.sp) },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -242,12 +253,23 @@ fun PlayerListRow(
             }
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = player.name,
-                    color = TextPrimary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = player.name,
+                        color = TextPrimary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (player.isWatchlisted) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = "Takip Listesinde",
+                            tint = MutedGold,
+                            modifier = Modifier.size(12.dp)
+                        )
+                    }
+                }
                 Text(
                     text = "${player.position} | ${player.currentClub} ($flagEmoji)",
                     color = TextSecondary,
@@ -280,6 +302,7 @@ fun PlayerDetailScreen(
     isOvrUnlocked: Boolean,
     isStatsUnlocked: Boolean,
     isIntelUnlocked: Boolean,
+    onToggleWatchlist: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val flagEmoji = if (player.flagCode == "br") "🇧🇷" else if (player.flagCode == "ar") "🇦🇷" else if (player.flagCode == "fr") "🇫🇷" else "🇷🇸"
@@ -320,8 +343,18 @@ fun PlayerDetailScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    IconButton(onClick = onClose, modifier = Modifier.size(24.dp)) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = TextSecondary)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val isStarred = player.isWatchlisted
+                        IconButton(onClick = onToggleWatchlist, modifier = Modifier.size(24.dp)) {
+                            Icon(
+                                imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,
+                                contentDescription = "Takip Listesi",
+                                tint = if (isStarred) MutedGold else TextSecondary
+                            )
+                        }
+                        IconButton(onClick = onClose, modifier = Modifier.size(24.dp)) {
+                            Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = TextSecondary)
+                        }
                     }
                 }
 

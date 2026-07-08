@@ -25,7 +25,9 @@ data class ScoutProfile(
     val isSetup: Boolean = false,
     val scoutingMode: ScoutingMode = ScoutingMode.FREE_SEARCH,
     val backgroundOpacity: Float = 0.5f,
-    val hiredStaffIds: List<String> = emptyList()
+    val hiredStaffIds: List<String> = emptyList(),
+    val soundEnabled: Boolean = true,
+    val isBankrupt: Boolean = false
 )
 
 @Serializable
@@ -49,7 +51,8 @@ data class Player(
     val riskScore: Int, // 1-100 %
     val imageIndex: Int, // Helper for displaying simulated player face
     val managingAgency: String = "Serbest Temsilci",
-    val watchingClubs: List<String> = emptyList()
+    val watchingClubs: List<String> = emptyList(),
+    val isWatchlisted: Boolean = false
 )
 
 @Serializable

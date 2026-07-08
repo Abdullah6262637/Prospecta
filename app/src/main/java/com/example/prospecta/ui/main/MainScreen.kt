@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.example.prospecta.data.*
@@ -64,10 +65,17 @@ fun MainScreen(
     val unreadMessages by viewModel.unreadMessageCount.collectAsState(initial = 0)
     val staffList by viewModel.staff.collectAsState()
 
+    val context = LocalContext.current
+    val activity = findActivity()
     var showSplash by remember { mutableStateOf(true) }
     val splashAlpha = remember { Animatable(0f) }
 
+    LaunchedEffect(profile.soundEnabled) {
+        activity?.muteMusic(!profile.soundEnabled)
+    }
+
     LaunchedEffect(Unit) {
+        viewModel.initContext(context)
         // Fade in logo from black background slowly
         splashAlpha.animateTo(1f, animationSpec = tween(1800, easing = LinearOutSlowInEasing))
         delay(1200)
@@ -223,6 +231,7 @@ fun MainScreen(
                                             players = players,
                                             selectedPlayer = selectedPlayer,
                                             onPlayerSelect = { viewModel.selectPlayer(it) },
+                                            onToggleWatchlist = { viewModel.togglePlayerWatchlist(it.id) },
                                             onCreateDraftClick = { viewModel.createDraftReport(it) },
                                             profile = profile,
                                             staffList = staffList
@@ -262,6 +271,7 @@ fun MainScreen(
                                             profile = profile,
                                             onUpdateBackgroundOpacity = { viewModel.updateBackgroundOpacity(it) },
                                             onUpdateScoutingMode = { viewModel.updateScoutingMode(it) },
+                                            onUpdateSoundEnabled = { viewModel.updateSoundEnabled(it) },
                                             onResetCareer = { viewModel.resetProfile() }
                                         )
                                     }
