@@ -1,0 +1,21 @@
+{
+    "name": "Brasileirão",
+    "country": "Brezilya",
+    "code": "br",
+    "teams": [
+        "Flamenqo",
+        "Paulista Palmeiras",
+        "São Paulo FC",
+        "Corintians",
+        "Gremio Porto",
+        "Fluminense RJ",
+        "Atletico Mineiro",
+        "Botafogo FR",
+        "Santos FC",
+        "Cruzeiro Belo",
+        "Fortaleza EC",
+        "Vasco da Gama",
+        "Bahia Salvador",
+        "Athletico Parana"
+    ]
+}

@@ -1,0 +1,36 @@
+# Built artifacts
+/build
+.gradle
+/captures
+
+# Local configurations
+local.properties
+/local.properties
+.externalNativeBuild
+.cxx
+
+# IDE settings (IntelliJ IDEA / Android Studio)
+*.iml
+.idea/
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+*.ipr
+*.iws
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+
+# JDK and ZIP archives
+/jdk17/
+/jdk17.zip
+*.zip
+*.tar.gz
+*.rar

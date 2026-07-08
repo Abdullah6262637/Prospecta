@@ -1,0 +1,19 @@
+{
+    "name": "Premier League",
+    "country": "İngiltere",
+    "code": "gb",
+    "teams": [
+        "Manchester Red",
+        "Manchester Blue",
+        "London Cannons",
+        "Merseyside Red",
+        "London Lilywhites",
+        "Chelsea Blues",
+        "Aston Villa B",
+        "Newcastle Magpies",
+        "West Ham Iron",
+        "Brighton Seagulls",
+        "Wolverhampton",
+        "Everton Toffees"
+    ]
+}
