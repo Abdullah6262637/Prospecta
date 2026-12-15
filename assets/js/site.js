@@ -68,9 +68,10 @@
      Bıçak kavsi lacivert alanı keser; altında C halkası ve A bacakları bütün olarak durur. */
   var SCENE =
     '<rect x="-400" y="-400" width="2400" height="1800" fill="' + PAPER + '"/>' +
+    '<g transform="translate(1300 400) scale(.92) translate(-1300 -400)">' +
     '<path d="M1153.7 450.2A250 250 0 1 0 1097.9 850.4L1140.6 667.5A154 154 0 1 1 1087.0 519.2Z" fill="' + INK + '"/>' +
     '<path d="M1290 240H1385L1535 880H1440Z" fill="' + INK + '"/>' +
-    '<path d="M1225 285L1308 380L1191 880H1086Z" fill="' + INK + '"/>' +
+    '<path d="M1225 285L1308 380L1191 880H1086Z" fill="' + INK + '"/></g>' +
     '<path d="M-40 900Q550 300 1640 30V104Q572 384 -40 982Z" fill="' + PAPER + '"/>' +
     '<path d="M-140 1010Q562 330 1650 48Q590 388 -140 1010Z" fill="' + STEEL + '"/>' +
     '<path d="M-400 -400H2000V30H1640Q550 300 -40 900V1400H-400Z" fill="' + INK + '"/>';
@@ -89,7 +90,7 @@
     peak: function (bg) {
       return '<rect width="400" height="400" fill="' + bg + '"/>' +
         '<path d="M214 70H256L330 362H288Z" fill="' + INK + '"/>' +
-        '<path d="M186 96L222 140L166 362H119Z" fill="' + INK + '"/>' +
+        '<path d="M167 170L203 214L166 362H119Z" fill="' + INK + '"/>' +
         blade("M10 250Q190 120 392 36Q200 148 10 250Z", bg);
     },
     sweep: function (bg) {
@@ -202,10 +203,12 @@
         '<button class="cut" type="button" data-reset>Tüm yayınları göster</button></div>';
     }
     tabs.forEach(function (t) { t.addEventListener("click", function () { state.type = t.getAttribute("data-filter"); draw(); }); });
-    search.addEventListener("input", function (e) { state.q = e.target.value; draw(); });
+    var clear = $("[data-clear]");
+    search.addEventListener("input", function (e) { state.q = e.target.value; clear.hidden = !state.q; draw(); });
+    clear.addEventListener("click", function () { search.value = ""; state.q = ""; clear.hidden = true; draw(); search.focus(); });
     $("[data-list]").addEventListener("click", function (e) {
       if (!e.target.closest("[data-reset]")) return;
-      state = { type: "hepsi", q: "" }; search.value = ""; draw(); search.focus();
+      state = { type: "hepsi", q: "" }; search.value = ""; clear.hidden = true; draw(); search.focus();
     });
     draw();
   };
