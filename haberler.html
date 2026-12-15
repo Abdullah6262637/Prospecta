@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haberler ve duyurular | Otonom Sistemleri</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="haberler">
+<div class="frame">
+  <header data-masthead></header>
+
+  <main>
+    <div class="pagehead">
+      <div class="pagehead__title">
+        <span class="tag">Arşiv</span>
+        <h1 class="wide">Haberler ve duyurular</h1>
+      </div>
+      <div class="pagehead__aside">
+        <p data-result aria-live="polite"></p>
+        <a class="arrowlink" href="yayin-ekle.html" data-arrow>Yayın ekle</a>
+      </div>
+    </div>
+
+    <div class="filterbar">
+      <div class="filterbar__tabs" role="group" aria-label="Yayın türü">
+        <button type="button" data-filter="hepsi">Tümü<sup></sup></button>
+        <button type="button" data-filter="haber">Haberler<sup></sup></button>
+        <button type="button" data-filter="duyuru">Duyurular<sup></sup></button>
+      </div>
+      <label class="filterbar__search">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7.5 0a7.5 7.5 0 0 1 5.9 12.1l4.6 4.5-1.4 1.4-4.5-4.6A7.5 7.5 0 1 1 7.5 0zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg>
+        <span class="sr-only">Yayınlarda ara</span>
+        <input type="search" placeholder="Başlık, özet ya da kategori ara" data-search>
+      </label>
+    </div>
+
+    <div data-list></div>
+  </main>
+
+  <footer data-footer></footer>
+</div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üye ol | Otonom Sistemleri</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="uye">
+<div class="frame">
+  <header data-masthead></header>
+
+  <main>
+    <div class="pagehead">
+      <div class="pagehead__title">
+        <span class="tag">Üyelik</span>
+        <h1 class="wide">Ekibe katıl</h1>
+      </div>
+      <div class="pagehead__aside">
+        <p>Üyelik ücretsiz. Kayıttan sonra atölye ve saha testi duyurularını ilk sen alırsın.</p>
+      </div>
+    </div>
+
+    <div class="sheet" data-sheet>
+      <form class="sheet__form" data-member-form novalidate>
+        <div class="field">
+          <span class="field__no" aria-hidden="true">01</span>
+          <div class="field__in">
+            <label for="m-name">Ad soyad</label>
+            <input class="input" id="m-name" name="name" autocomplete="name" required>
+            <p class="err" data-err="name"></p>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__no" aria-hidden="true">02</span>
+          <div class="field__in">
+            <label for="m-mail">E-posta</label>
+            <input class="input" id="m-mail" name="email" type="email" autocomplete="email" required>
+            <p class="err" data-err="email"></p>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__no" aria-hidden="true">03</span>
+          <div class="field__in">
+            <label for="m-phone">Telefon <i>isteğe bağlı</i></label>
+            <input class="input" id="m-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
+            <p class="err" data-err="phone"></p>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__no" aria-hidden="true">04</span>
+          <div class="field__in">
+            <fieldset>
+              <legend>İlgi alanı</legend>
+              <div class="choices">
+                <label><input type="radio" name="interest" value="Robotik">Robotik</label>
+                <label><input type="radio" name="interest" value="Otonom araçlar">Otonom araçlar</label>
+                <label><input type="radio" name="interest" value="İHA">İHA</label>
+                <label><input type="radio" name="interest" value="Yapay zekâ">Yapay zekâ</label>
+              </div>
+            </fieldset>
+            <p class="err" data-err="interest"></p>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__no" aria-hidden="true">05</span>
+          <div class="field__in">
+            <label for="m-pw">Şifre <i>en az 8 karakter, harf ve rakam</i></label>
+            <input class="input" id="m-pw" name="password" type="password" autocomplete="new-password" required>
+            <p class="err" data-err="password"></p>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__no" aria-hidden="true">06</span>
+          <div class="field__in">
+            <label for="m-pw2">Şifre tekrar</label>
+            <input class="input" id="m-pw2" name="password2" type="password" autocomplete="new-password" required>
+            <p class="err" data-err="password2"></p>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__no" aria-hidden="true">07</span>
+          <div class="field__in">
+            <label class="check" style="letter-spacing:0;text-transform:none;color:var(--ink);font-size:15px;font-weight:500"><input type="checkbox" name="consent" required><span>Kişisel verilerimin üyelik işlemleri için işlenmesini kabul ediyorum.</span></label>
+            <p class="err" data-err="consent"></p>
+          </div>
+        </div>
+        <div class="sheet__submit">
+          <button class="cut" type="submit" data-arrow>Kaydı tamamla</button>
+          <a class="arrowlink" href="haberler.html">Önce haberlere bak</a>
+        </div>
+      </form>
+
+      <aside class="sheet__aside">
+        <h2 class="wide">Üyeler neler alır</h2>
+        <div class="receipt">
+          <div><span class="tag">Atölyeler</span><p>Ayda iki uygulamalı oturum</p></div>
+          <div><span class="tag">Saha testleri</span><p>Gözlemci ya da ekip üyesi olarak katılım</p></div>
+          <div><span class="tag">Açık veri</span><p>Test kayıtlarına erken erişim</p></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer data-footer></footer>
+</div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
