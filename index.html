@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Otonom Sistemleri</title>
   <meta name="description" content="Robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu.">
+  <meta name="theme-color" content="#06101A">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,32 +15,24 @@
 <body data-page="home">
 <header data-top></header>
 <main>
-  <section class="hero wrap">
-    <div>
-      <h1 class="wide">Yolunu kendi bulan <span>makineler</span></h1>
-      <a class="cut" href="uye-ol.html" data-arrow>Üye ol</a>
+  <section class="hero" data-hero aria-labelledby="hero-title">
+    <div class="hero__text">
+      <h1 class="wide" id="hero-title">Yolunu kendi<br>bulan<br><span>makineler</span></h1>
+      <a class="cut cut--paper" href="uye-ol.html" data-arrow>Üye ol</a>
     </div>
-    <img src="assets/img/amblem.svg" alt="" width="745" height="362">
   </section>
 
-  <section class="block wrap" id="one-cikanlar" aria-labelledby="h-feat">
-    <div class="block__head"><h2 class="wide" id="h-feat">Öne çıkanlar</h2><a class="more" href="haberler.html">Tümü</a></div>
-    <div data-featured></div>
+  <section class="featured wrap" aria-labelledby="h-feat">
+    <div class="head"><h2 class="wide" id="h-feat">Öne çıkanlar</h2><a class="more" href="haberler.html">Tüm haberler</a></div>
+    <div class="steps" data-featured></div>
   </section>
 
-  <section class="block wrap" aria-labelledby="h-ann">
-    <div class="block__head"><h2 class="wide" id="h-ann">Duyurular</h2><a class="more" href="haberler.html?tur=duyuru">Tümü</a></div>
-    <div class="dates" data-board></div>
-  </section>
-
-  <section class="band" aria-labelledby="h-join">
-    <div class="wrap">
-      <h2 class="wide" id="h-join">Ekibe katıl</h2>
-      <a class="cut cut--light" href="uye-ol.html" data-arrow>Üye ol</a>
-    </div>
+  <section class="ringsec wrap" aria-labelledby="h-ann">
+    <div class="ring"><svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path d="M533.3 482.2A296 296 0 1 1 533.3 117.8L454.5 179.3A196 196 0 1 0 454.5 420.7Z" fill="#06101A"/></svg><h2 class="wide" id="h-ann">Duyurular</h2></div>
+    <div class="notes" data-board></div>
   </section>
 </main>
-<footer data-foot></footer>
+<footer data-foot data-join></footer>
 <script src="assets/js/site.js"></script>
 </body>
 </html>

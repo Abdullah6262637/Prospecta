@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Haberler | Otonom Sistemleri</title>
   <meta name="description" content="Robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu.">
+  <meta name="theme-color" content="#06101A">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,15 +15,15 @@
 <body data-page="haberler">
 <header data-top></header>
 <main>
-  <div class="pagehead wrap"><h1 class="wide">Haberler</h1></div>
-  <div class="wrap">
-    <div class="tabs" role="group" aria-label="Yayın türü">
-      <button type="button" data-filter="hepsi">Tümü</button>
-      <button type="button" data-filter="haber">Haberler</button>
-      <button type="button" data-filter="duyuru">Duyurular</button>
-      <input type="search" placeholder="Ara" aria-label="Yayınlarda ara" data-search>
+  <div data-band="Haberler"></div>
+  <div class="page wrap">
+    <div class="tools" role="group" aria-label="Yayın türü">
+      <button class="chip" type="button" data-filter="hepsi">Tümü</button>
+      <button class="chip" type="button" data-filter="haber">Haberler</button>
+      <button class="chip" type="button" data-filter="duyuru">Duyurular</button>
+      <input class="field" type="search" placeholder="Ara" aria-label="Yayınlarda ara" data-search>
     </div>
-    <div class="list" data-list></div>
+    <div class="rows" data-list></div>
   </div>
 </main>
 <footer data-foot></footer>

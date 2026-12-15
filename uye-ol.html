@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Üye ol | Otonom Sistemleri</title>
   <meta name="description" content="Robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu.">
+  <meta name="theme-color" content="#06101A">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,40 +15,43 @@
 <body data-page="uye">
 <header data-top></header>
 <main>
-  <div class="pagehead wrap"><h1 class="wide">Ekibe katıl</h1></div>
-  <div class="wrap" data-sheet>
-    <form class="form" data-member-form novalidate>
-      <div>
-        <label class="lbl" for="m-name">Ad soyad</label>
-        <input class="input" id="m-name" name="name" autocomplete="name" required>
-        <p class="err" data-err="name"></p>
-      </div>
-      <div>
-        <label class="lbl" for="m-mail">E-posta</label>
-        <input class="input" id="m-mail" name="email" type="email" autocomplete="email" required>
-        <p class="err" data-err="email"></p>
-      </div>
-      <fieldset>
-        <legend>İlgi alanı</legend>
-        <div class="choices">
-          <label><input type="radio" name="interest" value="Robotik">Robotik</label>
-          <label><input type="radio" name="interest" value="Otonom araçlar">Otonom araçlar</label>
-          <label><input type="radio" name="interest" value="İHA">İHA</label>
-          <label><input type="radio" name="interest" value="Yapay zekâ">Yapay zekâ</label>
+  <div data-band="Ekibe katıl"></div>
+  <div class="page wrap">
+    <div class="formgrid">
+      <form class="form" data-member-form novalidate>
+        <div>
+          <label class="lbl" for="m-name">Ad soyad</label>
+          <input class="field" id="m-name" name="name" autocomplete="name" required>
+          <p class="err" data-err="name"></p>
         </div>
-        <p class="err" data-err="interest"></p>
-      </fieldset>
-      <div>
-        <label class="lbl" for="m-pw">Şifre</label>
-        <input class="input" id="m-pw" name="password" type="password" autocomplete="new-password" required>
-        <p class="err" data-err="password"></p>
-      </div>
-      <div>
-        <label class="check"><input type="checkbox" name="consent" required><span>Kişisel verilerimin üyelik için işlenmesini kabul ediyorum.</span></label>
-        <p class="err" data-err="consent"></p>
-      </div>
-      <div><button class="cut" type="submit" data-arrow>Kaydol</button></div>
-    </form>
+        <div>
+          <label class="lbl" for="m-mail">E-posta</label>
+          <input class="field" id="m-mail" name="email" type="email" autocomplete="email" required>
+          <p class="err" data-err="email"></p>
+        </div>
+        <fieldset>
+          <legend>İlgi alanı</legend>
+          <div class="choices">
+            <label class="chip"><input type="radio" name="interest" value="Robotik">Robotik</label>
+            <label class="chip"><input type="radio" name="interest" value="Otonom araçlar">Otonom araçlar</label>
+            <label class="chip"><input type="radio" name="interest" value="İHA">İHA</label>
+            <label class="chip"><input type="radio" name="interest" value="Yapay zekâ">Yapay zekâ</label>
+          </div>
+          <p class="err" data-err="interest"></p>
+        </fieldset>
+        <div>
+          <label class="lbl" for="m-pw">Şifre</label>
+          <input class="field" id="m-pw" name="password" type="password" autocomplete="new-password" required>
+          <p class="err" data-err="password"></p>
+        </div>
+        <div>
+          <label class="check"><input type="checkbox" name="consent" required><span>Kişisel verilerimin üyelik için işlenmesini kabul ediyorum.</span></label>
+          <p class="err" data-err="consent"></p>
+        </div>
+        <div><button class="cut" type="submit" data-arrow>Kaydol</button></div>
+      </form>
+      <div class="side" data-side></div>
+    </div>
   </div>
 </main>
 <footer data-foot></footer>

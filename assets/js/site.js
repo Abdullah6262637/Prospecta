@@ -56,39 +56,53 @@
   function link(p) { return "haber.html?id=" + encodeURIComponent(p.id); }
   function today() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
 
-  /* Logodaki halka ve bıçaktan türeyen, her yayına özgü sade görsel */
-  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function art(seed) {
-    var h = hash(String(seed));
-    var r = function (n) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return h % n; };
-    var cx = 200 + r(200), cy = 170 + r(60), R = 120 + r(50), w = 34 + r(16);
-    var rot = r(360), gap = 55 + r(30);
-    var a0 = (rot + gap) * Math.PI / 180, a1 = (rot + 360 - gap) * Math.PI / 180;
-    function pt(rad, ang) { return (cx + rad * Math.cos(ang)).toFixed(1) + " " + (cy + rad * Math.sin(ang)).toFixed(1); }
-    var ri = R - w;
-    var ring = "M" + pt(R, a0) + " A" + R + " " + R + " 0 1 1 " + pt(R, a1) + " L" + pt(ri, a1) + " A" + ri + " " + ri + " 0 1 0 " + pt(ri, a0) + "Z";
-    var y0 = 320 + r(60), y1 = 20 + r(50), bend = 50 + r(50);
-    var blade = "M-20 " + y0 + " Q 300 " + (y0 - 120 - bend) + " 640 " + y1 + " Q 300 " + (y0 - 100 - bend) + " -20 " + (y0 + 14) + "Z";
-    return '<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<path d="' + ring + '" fill="#06101A"/>' +
-      '<path d="' + blade + '" fill="#E6E6E3" stroke="#E6E6E3" stroke-width="14" stroke-linejoin="round"/>' +
-      '<path d="' + blade + '" fill="#63676C"/></svg>';
+  /* ---------- Sahne: logonun büyütülmüş hali ----------
+     Lacivert alan bıçak kavsiyle kesilir; altta C halkası ve A bacakları durur.
+     Aynı sahnenin farklı kadrajları sitenin bütün görsellerini oluşturur. */
+  var C = { cx: 1020, cy: 560, R: 300, r: 185 };
+  function ringPath(cx, cy, R, r, from, to) {
+    var a0 = from * Math.PI / 180, a1 = to * Math.PI / 180;
+    function pt(rad, a) { return (cx + rad * Math.cos(a)).toFixed(1) + " " + (cy + rad * Math.sin(a)).toFixed(1); }
+    return "M" + pt(R, a0) + "A" + R + " " + R + " 0 1 1 " + pt(R, a1) + "L" + pt(r, a1) + "A" + r + " " + r + " 0 1 0 " + pt(r, a0) + "Z";
   }
+  var BLADE = "M40 905Q720 445 1640 78Q740 505 40 905Z";
+  var SCENE =
+    '<rect x="-400" y="-400" width="2400" height="1700" fill="#F4F4F2"/>' +
+    '<path d="' + ringPath(C.cx, C.cy, C.R, C.r, 50, 320) + '" fill="#06101A"/>' +
+    '<path d="M1345 240H1440L1645 860H1525Z" fill="#06101A"/>' +
+    '<path d="M1300 290L1372 375L1195 860H1075Z" fill="#06101A"/>' +
+    '<path d="M-40 900Q700 420 1640 60V96Q752 522 30 924Z" fill="#F4F4F2"/>' +
+    '<path d="' + BLADE + '" fill="#63676C"/>' +
+    '<path d="M-400 -400H2000V60H1640Q700 420 -40 900V1300H-400Z" fill="#06101A"/>';
+  function scene(vb, bg) {
+    var body = bg ? SCENE.split("#F4F4F2").join(bg) : SCENE;
+    return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + body + "</svg>";
+  }
+  var CROPS = ["600 200 640 480", "1150 120 480 360", "40 330 760 570", "880 460 560 420"];
+  function shot(seed, i) {
+    var k = typeof i === "number" ? i : hash(String(seed)) % CROPS.length;
+    return '<div class="shot">' + scene(CROPS[k % CROPS.length], "#E4E4E1") + "</div>";
+  }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
-  /* Üst ve alt */
+  var EDGE = '<svg class="band__edge" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    '<path d="M0 0H1600V6Q620 40 0 150Z" fill="#06101A"/>' +
+    '<path d="M60 162Q640 64 1600 22Q660 104 60 162Z" fill="#63676C"/></svg>';
+
+  /* ---------- Üst ve alt ---------- */
   function chrome() {
     var page = document.body.getAttribute("data-page");
     var cur = function (p) { return page === p ? ' aria-current="page"' : ""; };
     var head = $("[data-top]");
     if (head) {
-      head.className = "top wrap";
-      head.innerHTML =
-        '<a class="top__logo" href="index.html" aria-label="Otonom Sistemleri ana sayfa"><img src="assets/img/logo.svg" alt="Otonom Sistemleri" width="420" height="207"></a>' +
+      head.className = "top";
+      head.innerHTML = '<div class="wrap">' +
+        '<a class="top__logo" href="index.html" aria-label="Otonom Sistemleri ana sayfa"><img src="assets/img/logo-acik.svg" alt="Otonom Sistemleri" width="420" height="207"></a>' +
         '<button class="top__toggle" type="button" aria-expanded="false" aria-controls="nav">Menü</button>' +
         '<nav id="nav" aria-label="Ana menü">' +
         '<a href="haberler.html"' + cur("haberler") + ">Haberler</a>" +
         '<a href="yayin-ekle.html"' + cur("ekle") + ">Yayın ekle</a>" +
-        '<a class="cut" href="uye-ol.html"' + cur("uye") + ">Üye ol</a></nav>";
+        '<a class="cut cut--paper" href="uye-ol.html"' + cur("uye") + ">Üye ol</a></nav></div>";
       var t = $(".top__toggle", head);
       t.addEventListener("click", function () {
         var open = head.classList.toggle("is-open");
@@ -96,40 +110,45 @@
         t.textContent = open ? "Kapat" : "Menü";
       });
     }
+    var band = $("[data-band]");
+    if (band) {
+      band.className = "band";
+      band.innerHTML = '<div class="wrap"><h1 class="wide">' + esc(band.getAttribute("data-band")) + "</h1></div>" + EDGE;
+    }
+    var hero = $("[data-hero]");
+    if (hero) {
+      hero.insertAdjacentHTML("beforeend",
+        '<div class="hero__art hero__art--d">' + scene("0 0 1600 900") + "</div>" +
+        '<div class="hero__art hero__art--m">' + scene("600 20 900 900") + "</div>");
+    }
     var foot = $("[data-foot]");
     if (foot) {
-      foot.className = "foot";
-      foot.innerHTML = '<div class="wrap"><img src="assets/img/logo-acik.svg" alt="Otonom Sistemleri" width="420" height="207">' +
-        '<nav aria-label="Alt menü"><a href="haberler.html">Haberler</a><a href="uye-ol.html">Üye ol</a><a href="mailto:iletisim@otonomsistemleri.org">İletişim</a></nav></div>';
+      var join = foot.hasAttribute("data-join");
+      foot.className = "roof" + (join ? "" : " roof--plain");
+      foot.innerHTML = '<div class="roof__in">' +
+        (join ? '<div class="join wrap"><h2 class="wide">Ekibe katıl</h2><a class="cut cut--paper" href="uye-ol.html">Üye ol ' + ARROW + "</a></div>" : "") +
+        '<div class="foot wrap"><img src="assets/img/logo-acik.svg" alt="Otonom Sistemleri" width="420" height="207">' +
+        '<nav aria-label="Alt menü"><a href="haberler.html">Haberler</a><a href="uye-ol.html">Üye ol</a><a href="mailto:iletisim@otonomsistemleri.org">İletişim</a></nav></div></div>';
     }
   }
 
-  function item(p) {
-    return '<a href="' + link(p) + '"><h3>' + esc(p.title) + '</h3><p class="muted small">' + longDate(p.date) + "</p></a>";
+  function shortDate(iso) { var p = parts(iso); return p.d + " " + MONTHS[p.m].slice(0, 3); }
+  function row(p) {
+    return '<a href="' + link(p) + '"><time datetime="' + esc(p.date) + '">' + longDate(p.date) + "</time><h3>" + esc(p.title) + "</h3></a>";
   }
 
   var pages = {};
 
   pages.home = function () {
     var all = posts();
-    var feat = all.filter(function (p) { return p.featured; });
-    var ann = all.filter(function (p) { return p.type === "duyuru"; });
-
-    var f = $("[data-featured]");
-    if (!feat.length) {
-      f.innerHTML = '<p class="empty">Henüz öne çıkan yayın yok.</p>';
-    } else {
-      var lead = feat[0];
-      f.innerHTML =
-        '<a class="lead" href="' + link(lead) + '"><div class="lead__art">' + art(lead.id) + "</div>" +
-        '<div><h3 class="wide">' + esc(lead.title) + '</h3><p class="muted">' + esc(lead.summary) + "</p></div></a>" +
-        (feat.length > 1 ? '<div class="pair">' + feat.slice(1, 3).map(function (p) { return '<a href="' + link(p) + '"><h3>' + esc(p.title) + "</h3></a>"; }).join("") + "</div>" : "");
-    }
-
-    $("[data-board]").innerHTML = ann.length ? ann.slice(0, 3).map(function (p) {
-      var d = parts(p.date);
-      return '<a href="' + link(p) + '"><strong class="wide">' + d.d + "<small>" + MONTHS[d.m] + "</small></strong><h3>" + esc(p.title) + "</h3></a>";
-    }).join("") : '<p class="empty">Şu an duyuru yok.</p>';
+    var feat = all.filter(function (p) { return p.featured; }).slice(0, 3);
+    var ann = all.filter(function (p) { return p.type === "duyuru"; }).slice(0, 3);
+    $("[data-featured]").innerHTML = feat.length ? feat.map(function (p, i) {
+      return '<a href="' + link(p) + '">' + shot(p.id, i) + "<h3>" + esc(p.title) + "</h3></a>";
+    }).join("") : '<p class="empty">Henüz öne çıkan yayın yok.</p>';
+    $("[data-board]").innerHTML = (ann.length ? ann.map(function (p) {
+      return '<a href="' + link(p) + '"><time datetime="' + esc(p.date) + '">' + shortDate(p.date) + "</time><h3>" + esc(p.title) + "</h3></a>";
+    }).join("") : '<p class="empty">Şu an duyuru yok.</p>') + '<a class="more" href="haberler.html?tur=duyuru">Tüm duyurular</a>';
   };
 
   pages.haberler = function () {
@@ -143,7 +162,7 @@
       var list = all.filter(function (p) {
         return (state.type === "hepsi" || p.type === state.type) && (!q || norm(p.title + " " + p.summary).indexOf(q) !== -1);
       });
-      $("[data-list]").innerHTML = list.length ? list.map(item).join("") : '<p class="empty">Sonuç yok.</p>';
+      $("[data-list]").innerHTML = list.length ? list.map(row).join("") : '<p class="empty">Sonuç yok.</p>';
     }
     tabs.forEach(function (t) { t.addEventListener("click", function () { state.type = t.getAttribute("data-filter"); draw(); }); });
     $("[data-search]").addEventListener("input", function (e) { state.q = e.target.value; draw(); });
@@ -153,17 +172,19 @@
   pages.haber = function () {
     var id = new URLSearchParams(location.search).get("id");
     var p = posts().filter(function (x) { return x.id === id; })[0];
-    var root = $("[data-article]");
+    var band = $("[data-band]"), root = $("[data-article]");
     if (!p) {
       document.title = "Bulunamadı | Otonom Sistemleri";
-      root.innerHTML = '<div class="pagehead"><h1 class="wide">Bu yayın bulunamadı</h1><p style="margin-top:24px"><a class="more" href="haberler.html">Haberlere dön</a></p></div>';
+      $("h1", band).textContent = "Bu yayın bulunamadı";
+      root.innerHTML = '<a class="more" href="haberler.html">Haberlere dön</a>';
       return;
     }
     document.title = p.title + " | Otonom Sistemleri";
+    $("h1", band).textContent = p.title;
     var prose = String(p.body || "").split(/\n\s*\n/).map(function (s) { return "<p>" + esc(s).replace(/\n/g, "<br>") + "</p>"; }).join("");
-    root.innerHTML = '<div class="article__art">' + art(p.id) + '</div><article class="article">' +
-      '<p class="muted small">' + longDate(p.date) + '</p><h1 class="wide">' + esc(p.title) + "</h1>" + prose +
-      '<a class="more back" href="haberler.html">Tüm haberler</a></article>';
+    root.innerHTML = '<div class="article"><div><time datetime="' + esc(p.date) + '">' + longDate(p.date) + "</time>" +
+      '<p class="lede">' + esc(p.summary) + "</p>" + prose +
+      '<a class="more" href="haberler.html">Tüm haberler</a></div>' + shot(p.id) + "</div>";
   };
 
   function setErr(form, name, msg) {
@@ -174,18 +195,20 @@
   }
   function focusFirstErr(form) {
     var e = Array.prototype.filter.call(form.querySelectorAll("[data-err]"), function (n) { return n.textContent; })[0];
-    if (!e) return;
-    var f = e.parentNode.querySelector("input, textarea");
+    var f = e && e.parentNode.querySelector("input, textarea");
     if (f) f.focus();
   }
   function clearOnEdit(form) {
     ["input", "change"].forEach(function (ev) { form.addEventListener(ev, function (e) { if (e.target.name) setErr(form, e.target.name, ""); }); });
   }
+  function side(i) {
+    var s = $("[data-side]");
+    if (s) s.innerHTML = '<div class="shot">' + scene(i === 0 ? "1130 160 470 627" : "720 200 470 627", "#E4E4E1") + "</div>";
+  }
 
   pages.ekle = function () {
     var form = $("[data-post-form]");
-    clearOnEdit(form);
-
+    clearOnEdit(form); side(1);
     function drawManage() {
       $("[data-manage]").innerHTML = posts().map(function (p) {
         return '<div class="manage__row"><a href="' + link(p) + '">' + esc(p.title) + "</a>" +
@@ -205,7 +228,6 @@
       write(KEY_POSTS, list); drawManage();
     });
     drawManage();
-
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var el = form.elements, ok = true;
@@ -226,7 +248,7 @@
 
   pages.uye = function () {
     var form = $("[data-member-form]");
-    clearOnEdit(form);
+    clearOnEdit(form); side(0);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var el = form.elements, ok = true;
@@ -246,9 +268,8 @@
         var list = members();
         list.push({ name: name, email: mail, interest: field, pass: h, joined: today() });
         write(KEY_MEMBERS, list);
-        $("[data-sheet]").innerHTML = '<div class="done"><h2 class="wide">Hoş geldin, ' + esc(name.split(" ")[0]) + '</h2>' +
-          '<p class="muted">Kaydın tamamlandı.</p><a class="cut" href="haberler.html">Haberlere geç ' + ARROW + "</a></div>";
-        window.scrollTo(0, 0);
+        form.outerHTML = '<div class="done"><h2 class="wide">Hoş geldin, ' + esc(name.split(" ")[0]) + "</h2>" +
+          '<p>Kaydın tamamlandı.</p><a class="cut" href="haberler.html">Haberlere geç ' + ARROW + "</a></div>";
       });
     });
   };

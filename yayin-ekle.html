@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yayın ekle | Otonom Sistemleri</title>
   <meta name="description" content="Robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu.">
+  <meta name="theme-color" content="#06101A">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,32 +15,37 @@
 <body data-page="ekle">
 <header data-top></header>
 <main>
-  <div class="pagehead wrap"><h1 class="wide">Yayın ekle</h1></div>
-  <div class="wrap">
-    <form class="form" data-post-form novalidate>
-      <fieldset>
-        <legend>Tür</legend>
-        <div class="choices">
-          <label><input type="radio" name="type" value="haber" checked>Haber</label>
-          <label><input type="radio" name="type" value="duyuru">Duyuru</label>
+  <div data-band="Yayın ekle"></div>
+  <div class="page wrap">
+    <div class="formgrid">
+      <form class="form" data-post-form novalidate>
+        <fieldset>
+          <legend>Tür</legend>
+          <div class="choices">
+            <label class="chip"><input type="radio" name="type" value="haber" checked>Haber</label>
+            <label class="chip"><input type="radio" name="type" value="duyuru">Duyuru</label>
+          </div>
+        </fieldset>
+        <div>
+          <label class="lbl" for="f-title">Başlık</label>
+          <input class="field" id="f-title" name="title" maxlength="110" required>
+          <p class="err" data-err="title"></p>
         </div>
-      </fieldset>
-      <div>
-        <label class="lbl" for="f-title">Başlık</label>
-        <input class="input" id="f-title" name="title" maxlength="110" required>
-        <p class="err" data-err="title"></p>
-      </div>
-      <div>
-        <label class="lbl" for="f-body">Metin</label>
-        <textarea class="textarea" id="f-body" name="body" rows="6" required></textarea>
-        <p class="err" data-err="body"></p>
-      </div>
-      <label class="check"><input type="checkbox" name="featured"><span>Öne çıkar</span></label>
-      <div><button class="cut" type="submit" data-arrow>Yayınla</button></div>
-      <p data-saved aria-live="polite"></p>
-    </form>
-    <div class="block__head"><h2 class="wide">Yayınlar</h2></div>
-    <div class="manage" data-manage></div>
+        <div>
+          <label class="lbl" for="f-body">Metin</label>
+          <textarea class="field" id="f-body" name="body" rows="6" required></textarea>
+          <p class="err" data-err="body"></p>
+        </div>
+        <label class="check"><input type="checkbox" name="featured"><span>Ana sayfada öne çıkar</span></label>
+        <div><button class="cut" type="submit" data-arrow>Yayınla</button></div>
+        <p class="saved" data-saved aria-live="polite"></p>
+      </form>
+      <div class="side" data-side></div>
+    </div>
+    <section class="manage" aria-labelledby="h-manage">
+      <div class="head"><h2 class="wide" id="h-manage">Yayınlar</h2></div>
+      <div class="manage__list" data-manage></div>
+    </section>
   </div>
 </main>
 <footer data-foot></footer>
