@@ -7,6 +7,8 @@
   var KEY_MEMBERS = "os.members.v1";
   var MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   var ARROW = '<svg viewBox="0 0 22 12" aria-hidden="true" focusable="false"><path d="M0 5h18.2L14 .8 15.2 0 21.6 6 15.2 12 14 11.2 18.2 7H0z" fill="currentColor"/></svg>';
+  var root = document.documentElement;
+  var MOTION = root.classList.contains("motion");
   var INK = "#06101A", STEEL = "#63676C", PAPER = "#F4F4F2", SOFT = "#E4E4E1";
 
   var SEED = [
@@ -67,35 +69,37 @@
   /* ---------- Giriş sahnesi: logonun büyütülmüş hali ----------
      Bıçak kavsi lacivert alanı keser; altında C halkası ve A bacakları bütün olarak durur. */
   var SCENE =
+    '<defs><mask id="heroCut" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1800">' +
+    '<path class="h-sweep" d="M-900 -400H1700L2000 1400H-900Z" fill="#fff"/></mask></defs>' +
     '<rect x="-400" y="-400" width="2400" height="1800" fill="' + PAPER + '"/>' +
-    '<g transform="translate(1300 400) scale(.92) translate(-1300 -400)">' +
-    '<path d="M1153.7 450.2A250 250 0 1 0 1097.9 850.4L1140.6 667.5A154 154 0 1 1 1087.0 519.2Z" fill="' + INK + '"/>' +
-    '<path d="M1290 240H1385L1535 880H1440Z" fill="' + INK + '"/>' +
-    '<path d="M1225 285L1308 380L1191 880H1086Z" fill="' + INK + '"/></g>' +
-    '<path d="M-40 900Q550 300 1640 30V104Q572 384 -40 982Z" fill="' + PAPER + '"/>' +
-    '<path d="M-140 1010Q562 330 1650 48Q590 388 -140 1010Z" fill="' + STEEL + '"/>' +
+    '<g class="h-par h-par--ring"><g transform="translate(1300 400) scale(.92) translate(-1300 -400)"><path class="h-ring" d="M1153.7 450.2A250 250 0 1 0 1097.9 850.4L1140.6 667.5A154 154 0 1 1 1087.0 519.2Z" fill="' + INK + '"/></g></g>' +
+    '<g class="h-par h-par--a"><g transform="translate(1300 400) scale(.92) translate(-1300 -400)"><path class="h-leg" d="M1290 240H1385L1535 880H1440Z" fill="' + INK + '"/>' +
+    '<path class="h-leg h-leg--2" d="M1225 285L1308 380L1191 880H1086Z" fill="' + INK + '"/></g></g>' +
+    '<path class="h-lid" d="M1640 12Q550 282 -40 882V1400H2000V12Z" fill="' + INK + '"/>' +
+    '<g mask="url(#heroCut)"><path d="M-40 900Q550 300 1640 30V104Q572 384 -40 982Z" fill="' + PAPER + '"/>' +
+    '<path d="M-140 1010Q562 330 1650 48Q590 388 -140 1010Z" fill="' + STEEL + '"/></g>' +
     '<path d="M-400 -400H2000V30H1640Q550 300 -40 900V1400H-400Z" fill="' + INK + '"/>';
   function svg(vb, body, par) {
     return '<svg viewBox="' + vb + '" preserveAspectRatio="' + (par || "xMidYMid slice") + '" aria-hidden="true" focusable="false">' + body + "</svg>";
   }
 
   /* ---------- Logodan türeyen üç işaret (kare tuval, ortası güvenli alan) ---------- */
-  function blade(d, bg) { return '<path d="' + d + '" fill="' + bg + '" stroke="' + bg + '" stroke-width="18" stroke-linejoin="round"/><path d="' + d + '" fill="' + STEEL + '"/>'; }
+  function blade(d, bg) { return '<g class="mk-blade"><path d="' + d + '" fill="' + bg + '" stroke="' + bg + '" stroke-width="18" stroke-linejoin="round"/><path d="' + d + '" fill="' + STEEL + '"/></g>'; }
   var MARKS = {
     ring: function (bg) {
       return '<rect width="400" height="400" fill="' + bg + '"/>' +
-        '<path d="M275.8 133.0A112 112 0 1 0 275.8 277.0L243.6 250.0A70 70 0 1 1 243.6 160.0Z" fill="' + INK + '"/>' +
+        '<path class="mk-ring" d="M275.8 133.0A112 112 0 1 0 275.8 277.0L243.6 250.0A70 70 0 1 1 243.6 160.0Z" fill="' + INK + '"/>' +
         blade("M10 338Q200 205 392 66Q210 228 10 338Z", bg);
     },
     peak: function (bg) {
       return '<rect width="400" height="400" fill="' + bg + '"/>' +
-        '<path d="M214 70H256L330 362H288Z" fill="' + INK + '"/>' +
-        '<path d="M167 170L203 214L166 362H119Z" fill="' + INK + '"/>' +
+        '<path class="mk-leg" d="M214 70H256L330 362H288Z" fill="' + INK + '"/>' +
+        '<path class="mk-leg mk-leg--2" d="M167 170L203 214L166 362H119Z" fill="' + INK + '"/>' +
         blade("M10 250Q190 120 392 36Q200 148 10 250Z", bg);
     },
     sweep: function (bg) {
       return '<rect width="400" height="400" fill="' + bg + '"/>' +
-        '<path d="M-10 -10H410V70Q200 120 -10 300Z" fill="' + INK + '"/>' +
+        '<path class="mk-ink" d="M-10 -10H410V70Q200 120 -10 300Z" fill="' + INK + '"/>' +
         blade("M-10 338Q210 160 410 98Q222 186 -10 338Z", bg);
     }
   };
@@ -108,8 +112,8 @@
   function shot(kind) { return '<div class="shot">' + svg("0 0 400 400", MARKS[kind](SOFT)) + "</div>"; }
 
   var EDGE = '<svg class="band__edge" viewBox="0 0 1600 160" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">' +
-    '<path d="M0 0H1600V6Q620 40 0 150Z" fill="' + INK + '"/>' +
-    '<path d="M60 162Q640 64 1600 22Q660 104 60 162Z" fill="' + STEEL + '"/></svg>';
+    '<path class="e-ink" d="M0 0H1600V6Q620 40 0 150Z" fill="' + INK + '"/>' +
+    '<path class="e-blade" d="M60 162Q640 64 1600 22Q660 104 60 162Z" fill="' + STEEL + '"/></svg>';
 
   /* ---------- Üst, bant, giriş, alt ---------- */
   function chrome() {
@@ -127,7 +131,12 @@
         '<a class="cut cut--paper" href="uye-ol.html"' + cur("uye") + ">Üye ol</a></nav></div>";
       var t = $(".top__toggle", head);
       t.addEventListener("click", function () {
-        var open = head.classList.toggle("is-open");
+        var open = !head.classList.contains("is-open") || head.classList.contains("is-closing");
+        if (open) { head.classList.remove("is-closing"); head.classList.add("is-open"); }
+        else if (MOTION) {
+          head.classList.add("is-closing");
+          setTimeout(function () { if (head.classList.contains("is-closing")) head.classList.remove("is-open", "is-closing"); }, 260);
+        } else head.classList.remove("is-open");
         t.setAttribute("aria-expanded", open ? "true" : "false");
         t.textContent = open ? "Kapat" : "Menü";
       });
@@ -161,8 +170,8 @@
     }
   }
 
-  function row(p) {
-    return '<a href="' + link(p) + '">' + dateTag(p, true) + '<h3 class="item">' + esc(p.title) + "</h3></a>";
+  function row(p, i) {
+    return '<a style="--i:' + (i || 0) + '" href="' + link(p) + '">' + dateTag(p, true) + '<h3 class="item">' + esc(p.title) + "</h3></a>";
   }
 
   var pages = {};
@@ -282,19 +291,22 @@
     list.addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
-      var items = posts();
+      var items = posts(), fid = null;
       if (b.hasAttribute("data-del")) { asking = b.getAttribute("data-del"); drawManage(); var y = list.querySelector("[data-yes]"); if (y) y.focus(); return; }
       if (b.hasAttribute("data-no")) { asking = null; drawManage(); return; }
       if (b.hasAttribute("data-yes")) {
-        var id = b.getAttribute("data-yes");
-        items = items.filter(function (p) { return p.id !== id; });
+        var id = b.getAttribute("data-yes"), gone = b.closest(".manage__row");
         asking = null;
+        var commit = function () { write(KEY_POSTS, posts().filter(function (p) { return p.id !== id; })); drawManage(); };
+        if (MOTION && gone) { gone.classList.add("is-leaving"); setTimeout(commit, 380); } else commit();
+        return;
       }
       if (b.hasAttribute("data-feat")) {
-        var fid = b.getAttribute("data-feat");
+        fid = b.getAttribute("data-feat");
         items.forEach(function (p) { if (p.id === fid) p.featured = !p.featured; });
       }
       write(KEY_POSTS, items); drawManage();
+      if (fid) { var fb = list.querySelector('[data-feat="' + fid + '"]'); if (fb) { fb.classList.add("flash"); fb.focus(); } }
     });
     drawManage();
 
@@ -314,7 +326,7 @@
       var items = posts(); items.push(p);
       if (!write(KEY_POSTS, items)) { setErr(form, "body", "Kaydedilemedi, tarayıcı depolaması kapalı olabilir."); return; }
       form.reset(); updateCount(); fresh = p.id; drawManage();
-      $("[data-saved]").innerHTML = '<div class="panel" role="status">“' + esc(p.title) + '” yayınlandı. <a class="more" href="' + link(p) + '">Görüntüle ' + ARROW + "</a></div>";
+      $("[data-saved]").innerHTML = '<div class="pop"><div class="panel" role="status">“' + esc(p.title) + '” yayınlandı. <a class="more" href="' + link(p) + '">Görüntüle ' + ARROW + "</a></div></div>";
     });
   };
 
@@ -345,6 +357,8 @@
         form.outerHTML = '<div class="done" role="status"><h2 class="wide">Hoş geldin, ' + esc(name.split(" ")[0]) + "</h2>" +
           "<p>Kaydın tamamlandı. Atölye ve saha testi duyuruları " + esc(mail) + " adresine gelecek.</p>" +
           '<a class="cut" href="haberler.html">Haberlere geç ' + ARROW + "</a></div>";
+        var done = $(".done");
+        if (MOTION && done) { splitWords($("h2", done)); show(done); }
       });
     });
   };
@@ -358,9 +372,114 @@
     return Promise.resolve("h" + hash(s).toString(16));
   }
 
+  /* ---------- Hareket ----------
+     Her şey logodaki bıçak gibi eğik bir kesikle girer; sayfadan çıkarken çapraz bir perde ekranı keser. */
+  var boot = Date.now();
+  function splitWords(el) {
+    if (!el || el.hasAttribute("data-split")) return;
+    el.setAttribute("data-split", "");
+    var n = 0;
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+        if (c.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(" ")); return; }
+            var w = document.createElement("span"), i = document.createElement("span");
+            w.className = "w"; i.textContent = t; i.style.setProperty("--wi", Math.min(n++, 12));
+            w.appendChild(i); frag.appendChild(w);
+          });
+          node.replaceChild(frag, c);
+        } else if (c.nodeType === 1 && c.tagName !== "BR") walk(c);
+      });
+    })(el);
+  }
+  function show(el) {
+    if (root.classList.contains("veil-in") && Date.now() - boot < 700) el.style.setProperty("--lead", ".4s");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("in"); }); });
+    var i = parseFloat(el.style.getPropertyValue("--i")) || 0;
+    setTimeout(function () { el.classList.add("settled"); }, 1800 + i * 90);
+  }
+  /* Kesikle gizlenen öğenin alanı sıfır göründüğü için IntersectionObserver yerine konum ölçülür. */
+  var pending = [], ticking = false;
+  function check() {
+    ticking = false;
+    var limit = window.innerHeight * 0.94;
+    pending = pending.filter(function (el) {
+      if (el.getBoundingClientRect().top < limit) { show(el); return false; }
+      return true;
+    });
+  }
+  function queue() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
+  if (MOTION) { window.addEventListener("scroll", queue, { passive: true }); window.addEventListener("resize", queue); }
+  function watch(el, i, cut) {
+    if (!el) return;
+    if (cut && el.matches(".cut, .chip, .shot, .panel, .field")) { cut = false; el.classList.add("lift"); }
+    el.setAttribute(cut ? "data-rv" : "data-obs", "");
+    el.style.setProperty("--i", i || 0);
+    if (MOTION) { pending.push(el); queue(); } else el.classList.add("in", "settled");
+  }
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+
+  function motion() {
+    if (!MOTION) return;
+    var hero = $("[data-hero]");
+    if (hero) {
+      splitWords($("h1", hero));
+      requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.add("go"); }); });
+      setTimeout(function () { hero.classList.add("played"); }, 3200);
+      if (window.matchMedia("(hover: hover) and (min-width: 861px)").matches) {
+        var busy = false;
+        window.addEventListener("scroll", function () {
+          if (busy) return; busy = true;
+          requestAnimationFrame(function () {
+            busy = false;
+            var y = Math.min(window.scrollY, 900);
+            Array.prototype.forEach.call(hero.querySelectorAll(".h-par"), function (g) {
+              g.style.transform = "translateY(" + (-y * (g.classList.contains("h-par--ring") ? 0.1 : 0.2)).toFixed(1) + "px)";
+            });
+          });
+        }, { passive: true });
+      }
+    }
+    var band = $(".band");
+    if (band) {
+      splitWords($("h1", band));
+      requestAnimationFrame(function () { requestAnimationFrame(function () { band.classList.add("go"); }); });
+    }
+    each(".head h2, .ring h2, .join h2, .article .empty h2", function (h) { splitWords(h); watch(h, 0); });
+    each(".head .more", function (m) { watch(m, 1, true); });
+    each(".steps > a", function (a, i) { watch(a, i, true); });
+    watch($(".ring"), 0);
+    each(".notes > *", function (n, i) { watch(n, i + 1, true); });
+    watch($(".tools"), 0, true);
+    each(".article > div:first-child > *", function (n, i) { watch(n, i, true); });
+    each(".article > .shot", function (n) { watch(n, 1); });
+    each(".form > *", function (n, i) { watch(n, i, true); });
+    each(".side", function (n) { watch(n, 2, true); });
+    each(".manage", function (n) { watch(n, 0, true); });
+    watch($(".roof"), 0);
+
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.target || a.hasAttribute("download")) return;
+      var url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      e.preventDefault();
+      try { sessionStorage.setItem("os.veil", "1"); } catch (err) {}
+      root.classList.add("veil-out");
+      setTimeout(function () { location.href = url.href; }, 540);
+    });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) root.classList.remove("veil-out"); });
+  }
+
   /* ---------- Başlat ---------- */
   chrome();
   var page = document.body.getAttribute("data-page");
   if (pages[page]) pages[page]();
   document.querySelectorAll("[data-arrow]").forEach(function (n) { n.insertAdjacentHTML("beforeend", " " + ARROW); });
+  motion();
 })();

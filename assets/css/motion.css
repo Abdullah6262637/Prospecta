@@ -1,0 +1,236 @@
+/* Otonom Sistemleri: hareket
+   Tek fikir: logodaki bıçak. Her şey eğik bir kesikle açılır, kesikle kapanır.
+   Sayfa değişirken çapraz bir perde ekranı keser; girişte bıçak koyu alanı yarar,
+   C halkası dönerek, A bacakları yerden yükselerek yerine oturur.
+   "Hareketi azalt" açık olan sistemlerde html.motion sınıfı hiç eklenmez, hiçbiri çalışmaz. */
+
+:root {
+  --ease: cubic-bezier(.76, 0, .18, 1);
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --d0: 0s;
+}
+html.veil-in { --d0: .42s; }
+
+@property --k { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+/* ---------- Ortak kalıplar ---------- */
+@keyframes rise { from { translate: 0 22px; opacity: 0; } }
+@keyframes drop { from { translate: 0 -12px; opacity: 0; } }
+@keyframes sweep { from { transform: scaleX(0); } }
+@keyframes slice-in {
+  from { clip-path: polygon(-40% 0, -40% 0, -80% 100%, -40% 100%); translate: 0 18px; }
+  to { clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); translate: 0 0; }
+}
+
+/* ---------- Sayfa geçişi: çapraz perde ---------- */
+html.motion::after {
+  content: ""; position: fixed; z-index: 100; left: -50vw; top: -50vh; width: 200vw; height: 200vh;
+  background: linear-gradient(var(--steel) 0 14px, var(--paper) 14px 24px, var(--ink) 24px calc(100% - 24px), var(--paper) calc(100% - 24px) calc(100% - 14px), var(--steel) calc(100% - 14px));
+  transform: rotate(-11deg) translateY(100%); visibility: hidden; pointer-events: none;
+}
+html.veil-in::after { visibility: visible; animation: veil-off .8s var(--ease) .04s both; }
+html.veil-out::after { visibility: visible; pointer-events: auto; animation: veil-on .54s var(--ease) both; }
+@keyframes veil-on { from { transform: rotate(-11deg) translateY(100%); } to { transform: rotate(-11deg) translateY(0); } }
+@keyframes veil-off { from { transform: rotate(-11deg) translateY(0); } to { transform: rotate(-11deg) translateY(-100%); visibility: hidden; } }
+html.veil-out main { translate: 0 -40px; transition: translate .54s var(--ease); }
+
+/* ---------- Kelime kelime yükselen başlıklar ---------- */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: .1em 0 .16em; margin: -.1em 0 -.16em; }
+.motion .w > span { display: inline-block; translate: 0 112%; }
+.motion :is(.go, .in) .w > span {
+  translate: 0 0;
+  transition: translate 1s var(--out);
+  transition-delay: calc(var(--d0) + var(--lead, 0s) + var(--d, 0s) + var(--wi) * 65ms);
+}
+.hero h1 { --d: .08s; }
+
+/* ---------- Üst ---------- */
+.motion .top__logo img { animation: logo-cut .9s var(--ease) calc(var(--d0) + .05s) both; }
+@keyframes logo-cut { from { clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); } to { clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%); } }
+.motion .top nav > a { animation: drop .6s var(--out) both; }
+.motion .top nav > a:nth-child(1) { animation-delay: calc(var(--d0) + .12s); }
+.motion .top nav > a:nth-child(2) { animation-delay: calc(var(--d0) + .19s); }
+.motion .top nav > a:nth-child(3) { animation-delay: calc(var(--d0) + .26s); }
+.motion .top nav a:not(.cut) {
+  text-decoration: none; padding-bottom: 8px;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 2px;
+  transition: background-size .4s var(--ease);
+}
+.motion .top nav a:not(.cut):hover, .motion .top nav a:not(.cut):focus-visible { background-size: 100% 2px; }
+.motion .top nav a[aria-current="page"]:not(.cut) { background-size: 100% 3px; }
+
+@media (max-width: 860px) {
+  .motion .top.is-closing nav > a { animation: menu-out .24s var(--ease) both; }
+  .motion .top.is-open nav > a { animation: menu-item .55s var(--out) both; }
+  .motion .top.is-open nav > a:nth-child(1) { animation-delay: .08s; }
+  .motion .top.is-open nav > a:nth-child(2) { animation-delay: .14s; }
+  .motion .top.is-open nav > a:nth-child(3) { animation-delay: .2s; }
+  .motion .top nav a:not(.cut) { background-position: 0 calc(100% - 10px); }
+}
+@keyframes menu-out { to { translate: 28px 0; opacity: 0; } }
+@keyframes menu-item { from { translate: -28px 0; opacity: 0; } }
+
+/* ---------- Butonlar: çelik dolgu çapraz kesikle girer ---------- */
+.motion .cut { position: relative; isolation: isolate; transition: color .3s var(--ease), scale .15s var(--out); }
+.motion .cut::before {
+  content: ""; position: absolute; inset: 0 -24%; z-index: -1; background: var(--steel);
+  transform: translateX(-105%) skewX(-24deg); transition: transform .5s var(--ease);
+}
+.motion .cut:hover, .motion .cut:focus-visible { background: var(--ink); }
+.motion .cut--paper:hover, .motion .cut--paper:focus-visible { background: var(--paper); color: var(--paper); }
+.motion .cut:hover::before, .motion .cut:focus-visible::before { transform: translateX(0) skewX(-24deg); }
+.motion .top nav .cut[aria-current="page"]:focus-visible { background: var(--paper); color: var(--ink); }
+.motion .top nav .cut[aria-current="page"]:focus-visible::before { transform: translateX(-105%) skewX(-24deg); }
+.motion .cut svg, .motion .more svg { transition: translate .4s var(--out); }
+.motion .cut:hover svg, .motion .more:hover svg { translate: 6px 0; }
+.motion .cut:active { scale: .97; }
+.motion .cut:disabled::before { display: none; }
+.motion .more { transition: color .25s, text-underline-offset .35s var(--out); }
+.motion .more:hover { text-underline-offset: 10px; }
+
+/* Başlık altı çizgisi yukarı kayarak belirir */
+.motion .item {
+  text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; text-underline-offset: 14px;
+  transition: text-decoration-color .3s var(--ease), text-underline-offset .45s var(--out);
+}
+.motion a:hover .item, .motion a:focus-visible .item { text-decoration-color: currentColor; text-underline-offset: 6px; }
+
+/* ---------- Giriş sahnesi ---------- */
+.motion .hero p, .motion .hero .cut { animation: rise .95s var(--out) both; }
+.motion .hero p { animation-delay: calc(var(--d0) + .45s); }
+.motion .hero .cut { animation-delay: calc(var(--d0) + .6s); }
+.motion .h-sweep { animation: hero-sweep .9s var(--ease) calc(var(--d0) + .2s) both; }
+@keyframes hero-sweep { from { transform: translateX(-2900px); } }
+.motion .h-lid { visibility: visible; transform-box: fill-box; animation: lid .75s cubic-bezier(.7, 0, .84, 0) calc(var(--d0) + .95s) both; }
+@keyframes lid { to { transform: translateY(105%); visibility: hidden; } }
+.motion .h-ring { transform-box: fill-box; transform-origin: 50% 50%; animation: ring-in 1.4s var(--out) calc(var(--d0) + 1.1s) both; }
+@keyframes ring-in { from { transform: rotate(-80deg) scale(.86); } }
+.motion .h-leg { transform-box: fill-box; animation: leg-in 1.05s var(--out) calc(var(--d0) + 1.15s) both; }
+.motion .h-leg--2 { animation-delay: calc(var(--d0) + 1.27s); }
+@keyframes leg-in { from { transform: translateY(72%); } }
+.motion .h-par { will-change: transform; }
+/* Giriş bir kez oynar; sonra sahne son halinde sabit kalır (yeniden boyutlandırmada tekrar etmez). */
+.motion .hero.played :is(.h-sweep, .h-lid, .h-ring, .h-leg, p, .cut) { animation: none; }
+.motion .hero.played .h-lid { visibility: hidden; }
+
+/* ---------- Kesikle açılan bloklar ---------- */
+.motion [data-rv] { clip-path: polygon(-40% 0, -40% 0, -80% 100%, -40% 100%); translate: 0 30px; }
+.motion [data-rv].in {
+  clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); translate: 0 0;
+  transition: clip-path 1s var(--ease), translate 1.1s var(--out);
+  transition-delay: calc(var(--lead, 0s) + var(--i, 0) * 90ms);
+}
+.motion [data-rv].settled { clip-path: none; transition: none; }
+
+/* Köşe kesimli öğeler kesikle değil, yükselerek gelir */
+.motion .lift[data-obs] { opacity: 0; translate: 0 20px; }
+.motion .lift[data-obs].in { opacity: 1; translate: 0 0; transition: opacity .6s calc(var(--lead, 0s) + var(--i, 0) * 90ms), translate .9s var(--out) calc(var(--lead, 0s) + var(--i, 0) * 90ms), color .3s var(--ease), scale .15s var(--out); }
+.motion .lift[data-obs].settled { transition: color .3s var(--ease), scale .15s var(--out); }
+
+/* ---------- Logo işaretleri: bıçak çizilir, halka döner, bacaklar yükselir ---------- */
+.motion :is([data-rv], [data-obs]) :is(.mk-blade, .mk-ring, .mk-leg, .mk-ink) { transform-box: fill-box; }
+.motion :is([data-rv], [data-obs]) .mk-blade { transform-origin: 0 100%; transform: scaleX(0); }
+.motion :is([data-rv], [data-obs]) .mk-ring { transform-origin: 50% 50%; transform: rotate(-75deg) scale(.82); }
+.motion :is([data-rv], [data-obs]) .mk-leg { transform: translateY(115%); }
+.motion :is([data-rv], [data-obs]) .mk-ink { transform: translateY(-100%); }
+.motion .in :is(.mk-blade, .mk-ring, .mk-leg, .mk-ink) {
+  transform: none;
+  transition: transform 1.2s var(--out) calc(var(--lead, 0s) + var(--i, 0) * 90ms + .35s);
+}
+.motion .in .mk-blade { transition: transform .85s var(--ease) calc(var(--lead, 0s) + var(--i, 0) * 90ms + .15s); }
+.motion .in .mk-leg--2 { transition-delay: calc(var(--lead, 0s) + var(--i, 0) * 90ms + .47s); }
+.motion .article > .shot[data-obs] { translate: 0 24px; opacity: 0; }
+.motion .article > .shot[data-obs].in { translate: 0 0; opacity: 1; transition: translate 1s var(--out), opacity .6s; }
+
+/* Öne çıkanlar: üzerine gelince işaret canlanır */
+.motion .steps .shot { transition: translate .6s var(--out); }
+.motion .steps > a:hover .shot { translate: 0 -8px; }
+.motion .steps > a.settled :is(.mk-blade, .mk-ring, .mk-leg, .mk-ink) { transition: transform .7s var(--out); }
+.motion .steps > a.settled:hover .mk-ring { transform: rotate(18deg); }
+.motion .steps > a.settled:hover .mk-blade { transform: translate(16px, -11px); }
+.motion .steps > a.settled:hover .mk-leg { transform: translateY(-7%); }
+.motion .steps > a.settled:hover .mk-leg--2 { transform: translateY(-12%); }
+.motion .steps > a.settled:hover .mk-ink { transform: translateY(-14%); }
+
+/* ---------- Duyurular: C halkası dönerek kapanır ---------- */
+.motion .ring[data-obs] svg { rotate: -130deg; scale: .78; }
+.motion .ring[data-obs].in svg { rotate: 0deg; scale: 1; transition: rotate 1.5s var(--out), scale 1.5s var(--out); }
+.motion .notes > a:not(.more) .date { transition: translate .45s var(--out); }
+.motion .notes > a:not(.more):hover .date { translate: 8px 0; }
+
+/* ---------- A çatısı: tepe yükselir ---------- */
+.motion .roof, .motion .roof__in {
+  clip-path: polygon(0 var(--rise), 50% calc(var(--rise) * (1 - var(--k))), 100% var(--rise), 100% 100%, 0 100%);
+}
+.motion .roof[data-obs]:not(.in), .motion .roof[data-obs]:not(.in) .roof__in { --k: 0; }
+.motion .roof.in { --k: 1; transition: --k 1.1s var(--ease); }
+.motion .roof.in .roof__in { --k: 1; transition: --k 1.2s var(--ease) .12s; }
+.motion .roof[data-obs] :is(.join .cut, .foot > *) { opacity: 0; translate: 0 18px; }
+.motion .roof.in :is(.join .cut, .foot > *) { opacity: 1; translate: 0 0; transition: opacity .7s, translate .9s var(--out); }
+.motion .roof.in .join .cut { transition-delay: .55s; transition-property: opacity, translate, color, scale; }
+.motion .roof.in .foot > :nth-child(1) { transition-delay: .35s; }
+.motion .roof.in .foot > :nth-child(2) { transition-delay: .43s; }
+.motion .roof.in .foot > :nth-child(3) { transition-delay: .51s; }
+.motion .roof.settled .join .cut { transition: color .3s var(--ease), scale .15s var(--out); }
+.motion .foot a { transition: color .25s; }
+
+/* ---------- İç sayfa bandı ---------- */
+.motion .band .kicker { animation: rise .7s var(--out) calc(var(--d0) + .05s) both; }
+.motion .band__edge .e-ink { transform-box: fill-box; transform-origin: 0 0; animation: edge-ink 1s var(--out) calc(var(--d0) + .1s) both; }
+@keyframes edge-ink { from { transform: scaleY(.25); } }
+.motion .band__edge .e-blade { transform-box: fill-box; transform-origin: 0 100%; animation: sweep 1s var(--ease) calc(var(--d0) + .3s) both; }
+
+/* ---------- Liste ---------- */
+.motion .rows > a { animation: slice-in .75s var(--out) backwards; animation-delay: calc(var(--d0) + min(var(--i, 0), 8) * 45ms); }
+.motion .rows > .empty { animation: slice-in .75s var(--out) backwards; }
+.motion .rows > a .date { transition: translate .45s var(--out); }
+.motion .rows > a:hover .date { translate: 8px 0; }
+
+/* Çipler: seçilince lacivert dolgu kesikle girer */
+.motion .chip { isolation: isolate; transition: background-color .25s, color .3s var(--ease); }
+.motion .chip::before {
+  content: ""; position: absolute; inset: 0 -24%; z-index: -1; background: var(--ink);
+  transform: translateX(-105%) skewX(-24deg); transition: transform .45s var(--ease), background-color .25s;
+}
+.motion .chip[aria-pressed="true"], .motion .chip:has(input:checked) { background: var(--soft); }
+.motion .chip[aria-pressed="true"]::before, .motion .chip:has(input:checked)::before { transform: translateX(0) skewX(-24deg); }
+.motion .chip[aria-pressed="true"]:hover::before, .motion .chip:has(input:checked):hover::before,
+.motion .chip:focus-visible::before, .motion .chip:has(input:focus-visible)::before { background: var(--steel); }
+
+/* ---------- Form ---------- */
+.motion .field {
+  background-image: linear-gradient(var(--ink), var(--ink)); background-repeat: no-repeat;
+  background-position: 0 100%; background-size: 0 3px;
+  transition: background-size .5s var(--ease), background-color .25s;
+}
+.motion .field:focus { box-shadow: inset 0 -2px 0 var(--steel); background-size: 100% 3px; }
+.motion .field[aria-invalid="true"]:focus { box-shadow: inset 5px 0 0 var(--ink), inset 0 -2px 0 var(--ink); }
+.motion .field[aria-invalid="true"], .motion fieldset[aria-invalid="true"] .choices, .motion .check:has(input[aria-invalid="true"]) { animation: nudge .5s var(--out); }
+@keyframes nudge { 20% { translate: -8px 0; } 45% { translate: 6px 0; } 70% { translate: -3px 0; } }
+.motion .err:not(:empty) { animation: err-in .45s var(--out) both; }
+.motion .err:not(:empty)::before { animation: badge .5s var(--out) .05s both; }
+@keyframes err-in { from { translate: -14px 0; opacity: 0; } }
+@keyframes badge { from { transform: rotate(-90deg) scale(0); } }
+.motion .check input { transition: background-color .2s; }
+.motion .check input::after { visibility: visible; scale: 0; transition: scale .35s var(--out); }
+.motion .check input:checked::after { scale: 1; }
+.motion .pop { animation: slice-in .8s var(--out) backwards; }
+.motion .done p, .motion .done .cut { animation: rise .9s var(--out) both; }
+.motion .done p { animation-delay: .35s; }
+.motion .done .cut { animation-delay: .5s; }
+
+/* Yayın listesi */
+.motion .manage__row.is-new { background: linear-gradient(var(--soft), var(--soft)) no-repeat 0 0 / 100% 100%; animation: fill-in 1s var(--ease) both; }
+@keyframes fill-in { from { background-size: 0 100%; } }
+.motion .manage__row.is-leaving { animation: leave .38s var(--ease) both; pointer-events: none; }
+@keyframes leave {
+  from { clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); }
+  to { clip-path: polygon(140% 0, 140% 0, 100% 100%, 100% 100%); translate: 40px 0; }
+}
+.motion .manage__row .confirm { animation: rise .4s var(--out) both; }
+.motion .textbtn { transition: color .2s; }
+.motion .textbtn.flash { animation: rise .45s var(--out); }
+
+@media (prefers-reduced-motion: reduce) {
+  html::after { display: none !important; }
+}
