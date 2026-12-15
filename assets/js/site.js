@@ -227,6 +227,7 @@
     document.title = p.title + " | Otonom Sistemleri";
     h1.textContent = p.title;
     if (p.title.length > 34) h1.classList.add("long");
+    if (p.title.length > 80) h1.classList.add("xlong");
     h1.insertAdjacentHTML("beforebegin", '<span class="kicker">' + typeName(p) + "</span>");
     var prose = String(p.body || "").split(/\n\s*\n/).map(function (s) { return "<p>" + esc(s).replace(/\n/g, "<br>") + "</p>"; }).join("");
     root.innerHTML = '<div class="article"><div>' + dateTag(p) +
