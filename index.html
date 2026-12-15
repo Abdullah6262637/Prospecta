@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Otonom Sistemleri</title>
-  <meta name="description" content="Otonom Sistemleri: robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu.">
+  <meta name="description" content="Robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,65 +12,34 @@
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="home">
-<div class="frame">
-  <header data-masthead></header>
-
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__text">
-        <span class="tag">Mühendislik topluluğu</span>
-        <div>
-          <h1 class="hero__title wide" id="hero-title">Yolunu kendi bulan <em>makineler</em></h1>
-          <div class="hero__actions">
-            <a class="cut" href="uye-ol.html" data-arrow>Üye ol</a>
-            <a class="arrowlink" href="haberler.html" data-arrow>Haberleri oku</a>
-          </div>
-        </div>
-        <p class="lede">Robotik, otonom araçlar ve İHA üzerine çalışan mühendisleri bir araya getiriyoruz.</p>
-      </div>
-      <figure class="hero__mark" style="margin:0">
-        <img src="assets/img/amblem.svg" alt="" width="745" height="362">
-        <figcaption><span class="tag">Kuruluş 2024</span><span class="tag">İstanbul</span></figcaption>
-      </figure>
-    </section>
-
-    <div class="ledger" aria-label="Rakamlarla topluluk">
-      <div><span class="tag">Üye</span><strong class="wide" data-count="members">0</strong></div>
-      <div><span class="tag">Haber</span><strong class="wide" data-count="news">0</strong></div>
-      <div><span class="tag">Duyuru</span><strong class="wide" data-count="ann">0</strong></div>
-      <div><span class="tag">Saha testi</span><strong class="wide">38</strong></div>
+<header data-top></header>
+<main>
+  <section class="hero wrap">
+    <div>
+      <h1 class="wide">Yolunu kendi bulan <span>makineler</span></h1>
+      <a class="cut" href="uye-ol.html" data-arrow>Üye ol</a>
     </div>
+    <img src="assets/img/amblem.svg" alt="" width="745" height="362">
+  </section>
 
-    <section class="section" id="one-cikanlar" aria-labelledby="h-feat">
-      <div class="section__rail"><h2 id="h-feat"><b>01</b> Öne çıkanlar</h2></div>
-      <div class="section__body" data-featured></div>
-    </section>
+  <section class="block wrap" id="one-cikanlar" aria-labelledby="h-feat">
+    <div class="block__head"><h2 class="wide" id="h-feat">Öne çıkanlar</h2><a class="more" href="haberler.html">Tümü</a></div>
+    <div data-featured></div>
+  </section>
 
-    <section class="section" aria-labelledby="h-ann">
-      <div class="section__rail"><h2 id="h-ann"><b>02</b> Duyurular</h2></div>
-      <div class="section__body">
-        <div data-board></div>
-      </div>
-    </section>
+  <section class="block wrap" aria-labelledby="h-ann">
+    <div class="block__head"><h2 class="wide" id="h-ann">Duyurular</h2><a class="more" href="haberler.html?tur=duyuru">Tümü</a></div>
+    <div class="dates" data-board></div>
+  </section>
 
-    <section class="section" aria-labelledby="h-news">
-      <div class="section__rail"><h2 id="h-news"><b>03</b> Son haberler</h2></div>
-      <div class="section__body">
-        <div class="columns" data-latest></div>
-      </div>
-    </section>
-
-    <section class="band" aria-labelledby="h-join">
-      <div>
-        <h2 class="wide" id="h-join">Ekibe katıl</h2>
-        <p>Atölyelere, saha testlerine ve açık veri setlerine erişim üyelere ücretsiz.</p>
-      </div>
+  <section class="band" aria-labelledby="h-join">
+    <div class="wrap">
+      <h2 class="wide" id="h-join">Ekibe katıl</h2>
       <a class="cut cut--light" href="uye-ol.html" data-arrow>Üye ol</a>
-    </section>
-  </main>
-
-  <footer data-footer></footer>
-</div>
+    </div>
+  </section>
+</main>
+<footer data-foot></footer>
 <script src="assets/js/site.js"></script>
 </body>
 </html>

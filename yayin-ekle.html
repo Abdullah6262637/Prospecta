@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yayın ekle | Otonom Sistemleri</title>
+  <meta name="description" content="Robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,105 +12,37 @@
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="ekle">
-<div class="frame">
-  <header data-masthead></header>
-
-  <main>
-    <div class="pagehead">
-      <div class="pagehead__title">
-        <span class="tag">Yönetim</span>
-        <h1 class="wide">Haber ya da duyuru ekle</h1>
+<header data-top></header>
+<main>
+  <div class="pagehead wrap"><h1 class="wide">Yayın ekle</h1></div>
+  <div class="wrap">
+    <form class="form" data-post-form novalidate>
+      <fieldset>
+        <legend>Tür</legend>
+        <div class="choices">
+          <label><input type="radio" name="type" value="haber" checked>Haber</label>
+          <label><input type="radio" name="type" value="duyuru">Duyuru</label>
+        </div>
+      </fieldset>
+      <div>
+        <label class="lbl" for="f-title">Başlık</label>
+        <input class="input" id="f-title" name="title" maxlength="110" required>
+        <p class="err" data-err="title"></p>
       </div>
-      <div class="pagehead__aside">
-        <p>Eklediğin yayın hemen listelere düşer. Öne çıkarılırsa ana sayfada görünür.</p>
+      <div>
+        <label class="lbl" for="f-body">Metin</label>
+        <textarea class="textarea" id="f-body" name="body" rows="6" required></textarea>
+        <p class="err" data-err="body"></p>
       </div>
-    </div>
-
-    <div class="sheet">
-      <form class="sheet__form" data-post-form novalidate>
-        <div class="field">
-          <span class="field__no" aria-hidden="true">A1</span>
-          <div class="field__in">
-            <fieldset>
-              <legend>Tür</legend>
-              <div class="choices">
-                <label><input type="radio" name="type" value="haber" checked>Haber</label>
-                <label><input type="radio" name="type" value="duyuru">Duyuru</label>
-              </div>
-            </fieldset>
-            <p class="err" data-err="type"></p>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field__no" aria-hidden="true">A2</span>
-          <div class="field__in">
-            <label for="f-title">Başlık</label>
-            <input class="input" id="f-title" name="title" maxlength="110" placeholder="Kısa ve net bir başlık" required>
-            <p class="err" data-err="title"></p>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field__no" aria-hidden="true">A3</span>
-          <div class="field__in">
-            <label for="f-cat">Kategori</label>
-            <input class="input" id="f-cat" name="category" list="cats" maxlength="30" placeholder="Örneğin Saha testi" required>
-            <datalist id="cats"><option value="Saha testi"><option value="Araştırma"><option value="İHA"><option value="Topluluk"><option value="Etkinlik"><option value="Başvuru"></datalist>
-            <p class="err" data-err="category"></p>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field__no" aria-hidden="true">A4</span>
-          <div class="field__in">
-            <label for="f-date">Tarih</label>
-            <input class="input" id="f-date" name="date" type="date" required>
-            <p class="err" data-err="date"></p>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field__no" aria-hidden="true">B1</span>
-          <div class="field__in">
-            <label for="f-sum">Özet <i>en fazla 200 karakter</i></label>
-            <input class="input" id="f-sum" name="summary" maxlength="200" placeholder="Listelerde görünecek tek cümle" required>
-            <p class="err" data-err="summary"></p>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field__no" aria-hidden="true">B2</span>
-          <div class="field__in">
-            <label for="f-body">Metin <i>paragrafları boş satırla ayır</i></label>
-            <textarea class="textarea" id="f-body" name="body" rows="7" required></textarea>
-            <p class="err" data-err="body"></p>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field__no" aria-hidden="true">C1</span>
-          <div class="field__in">
-            <label class="check" style="letter-spacing:0;text-transform:none;color:var(--ink);font-size:15px;font-weight:500"><input type="checkbox" name="featured"><span>Ana sayfada öne çıkar</span></label>
-          </div>
-        </div>
-        <div class="sheet__submit">
-          <button class="cut" type="submit" data-arrow>Yayınla</button>
-          <span class="hint">Bütün alanlar zorunlu.</span>
-        </div>
-      </form>
-
-      <aside class="sheet__aside">
-        <div data-saved></div>
-        <div>
-          <span class="tag">Nasıl görünür</span>
-          <p style="margin-top:10px">Haberler arşivde ve son haberlerde, duyurular ana sayfadaki duyuru panosunda tarihleriyle listelenir.</p>
-        </div>
-      </aside>
-    </div>
-
-    <section class="section" aria-labelledby="h-manage">
-      <div class="section__rail"><h2 id="h-manage"><b>B</b> Tüm yayınlar</h2></div>
-      <div class="section__body" data-manage></div>
-    </section>
-  </main>
-
-  <footer data-footer></footer>
-</div>
+      <label class="check"><input type="checkbox" name="featured"><span>Öne çıkar</span></label>
+      <div><button class="cut" type="submit" data-arrow>Yayınla</button></div>
+      <p data-saved aria-live="polite"></p>
+    </form>
+    <div class="block__head"><h2 class="wide">Yayınlar</h2></div>
+    <div class="manage" data-manage></div>
+  </div>
+</main>
+<footer data-foot></footer>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
