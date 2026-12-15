@@ -29,6 +29,7 @@
         <div>
           <label class="lbl" for="f-title">Başlık</label>
           <input class="field" id="f-title" name="title" maxlength="110" required>
+          <p class="count" data-count aria-live="off"></p>
           <p class="err" data-err="title"></p>
         </div>
         <div>
@@ -38,7 +39,7 @@
         </div>
         <label class="check"><input type="checkbox" name="featured"><span>Ana sayfada öne çıkar</span></label>
         <div><button class="cut" type="submit" data-arrow>Yayınla</button></div>
-        <p class="saved" data-saved aria-live="polite"></p>
+        <div data-saved aria-live="polite"></div>
       </form>
       <div class="side" data-side></div>
     </div>
