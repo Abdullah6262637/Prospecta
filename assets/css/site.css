@@ -147,8 +147,8 @@ body[data-page="home"] .top nav .cut { display: none; }
   -webkit-mask: var(--dome-top) 50% calc(var(--rise) * (1 - var(--k))) / var(--dw) calc(var(--rise) * var(--k) + 1px) no-repeat, linear-gradient(#000 0 0) 0 var(--rise) / 100% 100% no-repeat;
   mask: var(--dome-top) 50% calc(var(--rise) * (1 - var(--k))) / var(--dw) calc(var(--rise) * var(--k) + 1px) no-repeat, linear-gradient(#000 0 0) 0 var(--rise) / 100% 100% no-repeat;
 }
-.roof { --rise: clamp(90px, 12vw, 210px); --dw: min(620px, 62%); background: var(--gold); padding-top: 16px; margin-top: var(--space); }
-.roof__in { --dw: calc(min(620px, 62%) - 30px); background: var(--ink); color: var(--paper); padding-top: calc(var(--rise) + 8px); }
+.roof { --dw: min(412px, 62vw); --rise: calc(min(412px, 62vw) * .51); background: var(--gold); padding-top: 16px; margin-top: var(--space); }
+.roof__in { --dw: calc(min(412px, 62vw) - 30px); background: var(--ink); color: var(--paper); padding-top: calc(var(--rise) + 8px); }
 body[data-page="home"] .roof { margin-top: 0; }
 .join { text-align: center; padding-top: clamp(12px, 2vw, 28px); padding-bottom: clamp(64px, 8vw, 120px); }
 .join h2 { font-size: clamp(38px, 5.4vw, 84px); margin-bottom: 32px; }

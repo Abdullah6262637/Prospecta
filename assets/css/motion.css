@@ -167,8 +167,8 @@ html.veil-out main { translate: 0 -40px; transition: translate .54s var(--ease);
 
 /* ---------- Alt bölüm: kubbe düz çizgiden yükselir ---------- */
 .motion .roof[data-obs]:not(.in), .motion .roof[data-obs]:not(.in) .roof__in { --k: 0; }
-.motion .roof.in { --k: 1; transition: --k 1.3s var(--out); }
-.motion .roof.in .roof__in { --k: 1; transition: --k 1.4s var(--out) .14s; }
+.motion .roof.in { --k: 1; transition: --k 1.5s cubic-bezier(.45, 0, .15, 1); }
+.motion .roof.in .roof__in { --k: 1; transition: --k 1.5s cubic-bezier(.45, 0, .15, 1) .06s; }
 .motion .roof[data-obs] :is(.join .cut, .foot > *) { opacity: 0; translate: 0 18px; }
 .motion .roof.in :is(.join .cut, .foot > *) { opacity: 1; translate: 0 0; transition: opacity .7s, translate .9s var(--out); }
 .motion .roof.in .join .cut { transition-delay: .55s; transition-property: opacity, translate, color, scale; }
