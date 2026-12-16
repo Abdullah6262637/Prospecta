@@ -312,3 +312,14 @@ fieldset[aria-invalid="true"] .chip:not(:has(input:checked)) { box-shadow: inset
 @media (max-width: 559px) {
   .steps > a:nth-child(n) { margin-left: 0; }
 }
+
+/* Yazı alanları da yatay kubbe */
+.field {
+  --tip: 24px;
+  padding-right: calc(var(--tip) + 14px);
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
+}
+textarea.field { --tip: 46px; }
+.tools .field { --tip: 20px; padding-right: calc(var(--tip) + 44px); }
+.search__clear { right: calc(20px + 2px); }
