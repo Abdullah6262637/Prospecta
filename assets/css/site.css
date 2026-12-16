@@ -137,36 +137,30 @@ a:hover .item, a:focus-visible .item { text-decoration: underline; text-decorati
 .ring svg { width: 100%; height: 100%; }
 .ring h2 { position: absolute; left: 50.2%; top: 80%; transform: translate(-50%, -50%); }
 .notes { grid-column: 2 / span 2; display: grid; gap: clamp(24px, 2.8vw, 38px); }
-/* Duyurular: her tarih küçük bir kubbe penceresinde, başlık yatay kubbe zeminine oturur */
-.note { position: relative; isolation: isolate; display: grid; grid-template-columns: 64px 1fr; gap: 26px; align-items: center; padding: 8px 0; }
-.note__dome {
-  display: grid; place-content: end center; justify-items: center; gap: 2px; width: 64px; aspect-ratio: 5 / 6; padding-bottom: 12px;
-  background: var(--ink); color: var(--paper); line-height: 1;
-  -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat;
-}
-.note__dome b { font-weight: 300; font-size: 28px; letter-spacing: -0.02em; }
-.note__dome small { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-.note--past .note__dome { background: var(--soft-2); color: var(--ink); }
-.note--past .note__dome small { color: var(--steel); }
-.note--past .note__t { color: var(--text-2); }
-.note::before {
-  --tip: 30px; content: ""; position: absolute; z-index: -1; left: 45px; right: 0; top: 50%; height: calc(100% - 4px); translate: 0 -50%;
-  background: var(--soft); transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s cubic-bezier(.76, 0, .18, 1);
+/* Duyurular: her satır yatay bir kubbe; tarih, içine geçen ikinci kubbe */
+.notes { gap: 12px; }
+.note {
+  --tip: 30px; position: relative; display: flex; align-items: stretch; min-height: 78px;
+  background: var(--soft); color: var(--ink);
   -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
   mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
 }
-.note:focus-visible::before, .note:active::before { transform: scaleX(1); }
-.note:focus-visible .note__dome, .note:active .note__dome { background: var(--gold); color: var(--ink); }
-.note:focus-visible .note__dome small, .note:active .note__dome small { color: var(--ink); }
-@media (hover: hover) {
-  .note:hover::before { transform: scaleX(1); }
-  .note:hover .note__dome { background: var(--gold); color: var(--ink); }
-  .note:hover .note__dome small { color: var(--ink); }
+.note__date {
+  --tip: 26px; flex: none; width: 168px; display: flex; align-items: baseline; align-self: stretch; gap: 8px;
+  padding: 0 calc(var(--tip) + 8px) 0 22px; background: var(--soft-2); white-space: nowrap; line-height: 78px;
+  font-size: 15px; font-weight: 400;
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
 }
-.note__t { padding-right: 40px; }
+.note__date b { font-weight: 300; font-size: 30px; letter-spacing: -0.02em; }
+.note__t { align-self: center; padding: 16px calc(var(--tip) + 18px) 16px 20px; }
+.note--past { color: var(--text-2); }
+.note--past .note__date { background: transparent; }
+.note:focus-visible { outline-offset: 3px; }
+.note:active .note__date { background: var(--gold); }
 a.note:hover .item { text-decoration: none; }
-.note:focus-visible { outline-offset: 2px; }
-.notes > .more { justify-self: start; margin-left: 90px; }
+@media (hover: hover) { .note:hover .note__date { background: var(--gold); } }
+.notes > .more { justify-self: start; margin-top: 10px; }
 
 /* ---------- A çatısı ---------- */
 /* Kubbe: alt bölümün tepesi logodaki kubbe silüeti. --k kubbenin ne kadar yükseldiğini verir (0 düz, 1 tam). */
@@ -321,12 +315,10 @@ fieldset[aria-invalid="true"] .chip:has(input:focus-visible) { box-shadow: none;
   .ring { max-width: 300px; }
   .notes { grid-column: auto; }
   .rows > a { grid-template-columns: 1fr; gap: 6px; }
-  .note { grid-template-columns: 54px 1fr; gap: 18px; }
-  .note__dome { width: 54px; padding-bottom: 10px; }
-  .note__dome b { font-size: 24px; }
-  .note::before { left: 38px; }
-  .note__t { padding-right: 32px; }
-  .notes > .more { margin-left: 72px; }
+  .note { --tip: 24px; min-height: 70px; }
+  .note__date { --tip: 20px; width: 116px; padding-left: 16px; gap: 6px; line-height: 70px; font-size: 13px; }
+  .note__date b { font-size: 24px; }
+  .note__t { padding: 14px calc(var(--tip) + 10px) 14px 14px; font-size: 17px; }
 
   .foot { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 14px; }
   .foot nav { justify-content: center; flex-wrap: wrap; }

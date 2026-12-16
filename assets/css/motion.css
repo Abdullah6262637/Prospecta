@@ -162,17 +162,16 @@ html.veil-out main { translate: 0 -40px; transition: translate .54s var(--ease);
 /* ---------- Duyurular: kubbe tabanından yükselir ---------- */
 .motion .ring[data-obs] svg { clip-path: inset(100% 0 0 0); translate: 0 30px; }
 .motion .ring[data-obs].in svg { clip-path: inset(0 0 0 0); translate: 0 0; transition: clip-path 1.2s var(--ease), translate 1.3s var(--out); }
-/* Duyuru kubbesi aşağıdan yükselir, başlık arkasından kayar */
-.motion .note__dome { transition: background-color .35s var(--ease), color .35s var(--ease); }
-.motion .note__dome small { transition: color .35s var(--ease); }
-.motion .note[data-obs] .note__dome { clip-path: inset(100% 0 0 0); }
-.motion .note[data-obs] .note__dome > * { translate: 0 14px; opacity: 0; }
-.motion .note[data-obs] .note__t { translate: -18px 0; opacity: 0; }
-.motion .note[data-obs].in .note__dome { clip-path: inset(0); transition: clip-path .9s var(--ease) calc(var(--lead, 0s) + var(--i, 0) * 110ms), background-color .35s var(--ease), color .35s var(--ease); }
-.motion .note[data-obs].in .note__dome > * { translate: 0 0; opacity: 1; transition: translate .8s var(--out) calc(var(--lead, 0s) + var(--i, 0) * 110ms + .45s), opacity .5s calc(var(--lead, 0s) + var(--i, 0) * 110ms + .45s), color .35s var(--ease); }
-.motion .note[data-obs].in .note__t { translate: 0 0; opacity: 1; transition: translate .9s var(--out) calc(var(--lead, 0s) + var(--i, 0) * 110ms + .3s), opacity .6s calc(var(--lead, 0s) + var(--i, 0) * 110ms + .3s); }
-.motion .note[data-obs].settled .note__dome, .motion .note[data-obs].settled .note__dome > *, .motion .note[data-obs].settled .note__t { transition-delay: 0s; }
-@media (hover: hover) { .motion .note[data-obs].in:hover .note__t { translate: 6px 0; } }
+/* Duyuru kubbesi soldan uzar, tarih ve başlık arkasından kayar */
+.motion .note { transition: color .35s var(--ease); }
+.motion .note__date { transition: background-color .4s var(--ease); }
+.motion .note[data-obs] { clip-path: inset(0 100% 0 0); }
+.motion .note[data-obs] :is(.note__date > *, .note__t) { opacity: 0; translate: -14px 0; }
+.motion .note[data-obs].in { clip-path: inset(0); transition: clip-path 1s var(--ease) calc(var(--lead, 0s) + var(--i, 0) * 110ms), color .35s var(--ease); }
+.motion .note[data-obs].in :is(.note__date > *, .note__t) { opacity: 1; translate: 0 0; transition: opacity .6s calc(var(--lead, 0s) + var(--i, 0) * 110ms + .4s), translate .9s var(--out) calc(var(--lead, 0s) + var(--i, 0) * 110ms + .4s); }
+.motion .note[data-obs].settled { clip-path: none; }
+.motion .note[data-obs].settled :is(.note__date > *, .note__t) { transition: translate .5s var(--out); }
+@media (hover: hover) { .motion .note[data-obs].in:hover .note__t { translate: 6px 0; transition: translate .5s var(--out); } }
 
 /* ---------- Alt bölüm: kubbe düz çizgiden yükselir ---------- */
 .motion .roof[data-obs]:not(.in), .motion .roof[data-obs]:not(.in) .roof__in { --k: 0; }

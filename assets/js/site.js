@@ -198,11 +198,11 @@
       return '<a href="' + link(p) + '">' + shot(markFor(p, i)) + '<h3 class="item">' + esc(p.title) + "</h3></a>";
     }).join("") : '<p class="empty">Henüz öne çıkan yayın yok.</p>';
 
-    var AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    var AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
     $("[data-board]").innerHTML = (ann.length ? ann.map(function (p) {
       var d = String(p.date).split("-");
       return '<a class="note' + (p.date < now ? " note--past" : "") + '" href="' + link(p) + '">' +
-        '<time class="note__dome" datetime="' + esc(p.date) + '" aria-label="' + esc(longDate(p.date)) + '"><b>' + (+d[2] || "") + "</b><small>" + (AY[+d[1] - 1] || "") + "</small></time>" +
+        '<time class="note__date" datetime="' + esc(p.date) + '"><b>' + (+d[2] || "") + "</b><span>" + (AY[+d[1] - 1] || "") + "</span></time>" +
         '<h3 class="item note__t">' + esc(p.title) + "</h3></a>";
     }).join("") : '<p class="empty">Şu an duyuru yok.</p>') +
       '<a class="more" href="haberler.html?tur=duyuru">Tüm duyurular ' + ARROW + "</a>";
