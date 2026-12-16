@@ -146,8 +146,8 @@ a:hover .item, a:focus-visible .item { text-decoration: underline; text-decorati
   mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
 }
 .note__date {
-  --tip: 26px; flex: none; width: 168px; display: flex; align-items: baseline; align-self: stretch; gap: 8px;
-  padding: 0 calc(var(--tip) + 8px) 0 22px; background: var(--soft-2); white-space: nowrap; line-height: 78px;
+  --tip: 26px; flex: none; width: 168px; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; align-self: stretch; column-gap: 8px;
+  padding: 0 calc(var(--tip) + 8px) 0 22px; background: var(--soft-2); white-space: nowrap; line-height: 1.2;
   font-size: 15px; font-weight: 400;
   -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
   mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--tip) + 1px) 100% no-repeat, var(--dome-tip) 100% 0 / var(--tip) 100% no-repeat;
@@ -156,7 +156,9 @@ a:hover .item, a:focus-visible .item { text-decoration: underline; text-decorati
 .note__t { align-self: center; padding: 16px calc(var(--tip) + 18px) 16px 20px; }
 .note--past { color: var(--text-2); }
 .note--past .note__date { background: transparent; }
-.note:focus-visible { outline-offset: 3px; }
+.note:focus-visible { outline: none; }
+.note:focus-visible .note__date { background: var(--gold); }
+.note:focus-visible .note__t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .note:active .note__date { background: var(--gold); }
 a.note:hover .item { text-decoration: none; }
 @media (hover: hover) { .note:hover .note__date { background: var(--gold); } }
@@ -316,7 +318,7 @@ fieldset[aria-invalid="true"] .chip:has(input:focus-visible) { box-shadow: none;
   .notes { grid-column: auto; }
   .rows > a { grid-template-columns: 1fr; gap: 6px; }
   .note { --tip: 24px; min-height: 70px; }
-  .note__date { --tip: 20px; width: 116px; padding-left: 16px; gap: 6px; line-height: 70px; font-size: 13px; }
+  .note__date { --tip: 20px; width: 122px; padding-left: 14px; column-gap: 5px; font-size: 13px; }
   .note__date b { font-size: 24px; }
   .note__t { padding: 14px calc(var(--tip) + 10px) 14px 14px; font-size: 17px; }
 
@@ -386,4 +388,8 @@ textarea.field { --tip: 46px; }
 @media (max-width: 860px) {
   .panel { --tip: 34px; }
   .choices .chip { padding-left: calc((30px + var(--tip)) / 2); padding-right: calc((30px + var(--tip)) / 2); text-align: center; }
+}
+@media (max-width: 400px) {
+  .note__date { width: 96px; }
+  .note__date b { flex-basis: 100%; }
 }
