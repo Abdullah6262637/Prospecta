@@ -152,12 +152,19 @@ html.veil-out main { translate: 0 -40px; transition: translate .54s var(--ease);
 .motion .article > .shot[data-obs].in { translate: 0 0; opacity: 1; transition: translate 1s var(--out), opacity .6s; }
 
 /* Öne çıkanlar: üzerine gelince şeritler eğim boyunca kayar, kubbe hafifçe yükselir */
-.motion .steps .shot { transition: translate .6s var(--out); }
-.motion .steps > a:hover .shot { translate: 0 -8px; }
-.motion .steps > a.settled :is(.mk-bar, .mk-arch) { transition: translate .7s var(--out), scale .7s var(--out); }
-.motion .steps > a.settled:hover .mk-bar { translate: 18px -12px; }
-.motion .steps > a.settled:hover .mk-bar--2 { translate: 30px -20px; }
-.motion .steps > a.settled:hover .mk-arch { translate: 0 -10px; }
+/* Kubbe penceresi: şeritler soldan sağa geçer, geçtikleri yerde perde kalkar ve fotoğraf yerine oturur.
+   Çıkışta şeritler sessizce başa döner, perde yavaşça geri gelir. */
+.motion .shot--photo img { transition: scale .9s var(--out); }
+.motion a:is(:hover, :focus-visible) > .shot--photo img { transition: scale 1.6s var(--out) .1s; }
+.motion .shot--photo::after { transition: opacity .7s var(--ease), clip-path 0s; }
+.motion a:is(:hover, :focus-visible) > .shot--photo::after { transition: clip-path 1s var(--ease), opacity 0s 1s; }
+.motion a:is(:hover, :focus-visible) > .shot .shot__sweep { transition: left 1s var(--ease); }
+.motion .article > .shot.in .shot__sweep { animation: sweep-once 1.3s var(--ease) .35s both; }
+.motion .article > .shot--photo.in::after { animation: unveil 1.3s var(--ease) .35s both; }
+.motion .article > .shot--photo.in img { animation: settle 2s var(--out) .4s both; }
+@keyframes sweep-once { from { left: -96%; } to { left: 162%; } }
+@keyframes unveil { from { clip-path: polygon(-49% 0, 300% 0, 300% 100%, -109% 100%); } to { clip-path: polygon(209% 0, 300% 0, 300% 100%, 149% 100%); } }
+@keyframes settle { from { scale: 1.08; } to { scale: 1; } }
 
 /* ---------- Duyurular: kubbe tabanından yükselir ---------- */
 .motion .ring[data-obs] svg { clip-path: inset(100% 0 0 0); translate: 0 30px; }

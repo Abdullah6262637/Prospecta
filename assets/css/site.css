@@ -130,6 +130,23 @@ a:hover .item, a:focus-visible .item { text-decoration: underline; text-decorati
 .steps > a:nth-child(2) { margin-top: clamp(36px, 5vw, 80px); }
 .shot { aspect-ratio: 4 / 5; background: var(--soft); margin-bottom: 20px; }
 .shot svg { width: 100%; height: 100%; }
+/* Fotoğraf kubbe penceresini tamamen doldurur; üstünde hafif lacivert perde */
+.shot { position: relative; overflow: hidden; }
+.shot--photo { background: var(--ink); }
+.shot--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.08; }
+.shot--photo::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--ink); opacity: .26; mix-blend-mode: multiply;
+  clip-path: polygon(-49% 0, 300% 0, 300% 100%, -109% 100%);
+}
+/* Logodaki üç şerit: üzerine gelince pencerenin önünden çapraz geçer */
+.shot__sweep {
+  position: absolute; z-index: 2; top: -16%; height: 132%; width: 34%; left: -96%; rotate: 25.6deg; pointer-events: none;
+  background: linear-gradient(90deg, var(--ink) 0 30%, transparent 30% 37%, var(--gold) 37% 63%, transparent 63% 70%, var(--ink) 70% 100%);
+}
+a:is(:hover, :focus-visible) > .shot .shot__sweep { left: 162%; }
+a:is(:hover, :focus-visible) > .shot--photo::after { clip-path: polygon(209% 0, 300% 0, 300% 100%, 149% 100%); opacity: 0; }
+a:is(:hover, :focus-visible) > .shot--photo img { scale: 1; }
 
 /* ---------- Duyurular: C halkası ---------- */
 .ringsec { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); align-items: center; padding-bottom: var(--space); }

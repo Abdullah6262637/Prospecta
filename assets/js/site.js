@@ -112,7 +112,13 @@
     if (typeof i === "number") return ORDER[i % 3];
     return p.type === "duyuru" ? "kubbe" : ORDER[1 + hash(String(p.id)) % 2];
   }
-  function shot(kind) { return '<div class="shot">' + svg("0 0 400 400", MARKS[kind](SOFT)) + "</div>"; }
+  /* Kubbe penceresi: fotoğraf varsa onu, yoksa amblem parçasını gösterir; üstünden logo şeritleri geçer */
+  var PHOTO = {};
+  function photoOf(p) { return p && (PHOTO[p.id] || "") ; }
+  function shot(kind, img) {
+    var inner = img ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : svg("0 0 400 400", MARKS[kind](SOFT));
+    return '<div class="shot' + (img ? " shot--photo" : "") + '">' + inner + '<span class="shot__sweep" aria-hidden="true"></span></div>';
+  }
 
   var EDGE = '<svg class="band__edge" viewBox="0 0 1600 160" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">' +
     '<path class="e-ink" d="M0 0H1600V18L0 132Z" fill="' + INK + '"/>' +
@@ -195,7 +201,7 @@
     ann = upcoming.concat(past).slice(0, 3);
 
     $("[data-featured]").innerHTML = feat.length ? feat.map(function (p, i) {
-      return '<a href="' + link(p) + '">' + shot(markFor(p, i)) + '<h3 class="item">' + esc(p.title) + "</h3></a>";
+      return '<a href="' + link(p) + '">' + shot(markFor(p, i), photoOf(p)) + '<h3 class="item">' + esc(p.title) + "</h3></a>";
     }).join("") : '<p class="empty">Henüz öne çıkan yayın yok.</p>';
 
     var AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -256,7 +262,7 @@
     root.innerHTML = '<div class="article"><div>' + dateTag(p) +
       '<p class="lede">' + esc(p.summary) + "</p>" + prose +
       '<a class="more" href="haberler.html' + (p.type === "duyuru" ? "?tur=duyuru" : "") + '">' + (p.type === "duyuru" ? "Tüm duyurular " : "Tüm haberler ") + ARROW + "</a></div>" +
-      shot(markFor(p)) + "</div>";
+      shot(markFor(p), photoOf(p)) + "</div>";
   };
 
   /* ---------- Form yardımcıları ---------- */
