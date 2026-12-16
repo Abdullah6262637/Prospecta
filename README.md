@@ -31,3 +31,7 @@ python3 -m http.server 8000
   kubbe penceresinde, butonlar şeritler gibi eğik, alt bölüm altın şeritli bir çatı. Renkler logodan:
   kâğıt `#F6F5F1`, lacivert `#012447`, altın `#CD993A`.
 - Hareketler `assets/css/motion.css` içinde. Sistemde "hareketi azalt" açıksa hiçbiri çalışmaz.
+
+## Fotoğraflar
+
+`assets/img/haber/` içindeki fotoğraflar Unsplash lisansıyla kullanılmıştır (unsplash.com): photo-1561144257, photo-1555255707, photo-1508614589041, photo-1581091226825.

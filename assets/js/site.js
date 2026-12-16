@@ -113,7 +113,7 @@
     return p.type === "duyuru" ? "kubbe" : ORDER[1 + hash(String(p.id)) % 2];
   }
   /* Kubbe penceresi: fotoğraf varsa onu, yoksa amblem parçasını gösterir; üstünden logo şeritleri geçer */
-  var PHOTO = {};
+  var PHOTO = { s1: "assets/img/haber/s1.jpg", s2: "assets/img/haber/s2.jpg", s3: "assets/img/haber/s3.jpg", s4: "assets/img/haber/s4.jpg" };
   function photoOf(p) { return p && (PHOTO[p.id] || "") ; }
   function shot(kind, img) {
     var inner = img ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : svg("0 0 400 400", MARKS[kind](SOFT));
