@@ -47,28 +47,45 @@ html.veil-out main { translate: 0 -40px; transition: translate .54s var(--ease);
 /* ---------- Üst ---------- */
 .motion .top__logo img { animation: logo-cut .9s var(--ease) calc(var(--d0) + .05s) both; }
 @keyframes logo-cut { from { clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); } to { clip-path: polygon(0 0, 130% 0, 100% 100%, -30% 100%); } }
-.motion .top nav > a { animation: drop .6s var(--out) both; }
-.motion .top nav > a:nth-child(1) { animation-delay: calc(var(--d0) + .12s); }
-.motion .top nav > a:nth-child(2) { animation-delay: calc(var(--d0) + .19s); }
-.motion .top nav > a:nth-child(3) { animation-delay: calc(var(--d0) + .26s); }
-.motion .top nav a:not(.cut) {
-  text-decoration: none; padding-bottom: 8px;
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 2px;
-  transition: background-size .4s var(--ease);
+@media (min-width: 861px) {
+  .motion .top nav > a { animation: drop .6s var(--out) both; }
+  .motion .top nav > a:nth-child(1) { animation-delay: calc(var(--d0) + .12s); }
+  .motion .top nav > a:nth-child(2) { animation-delay: calc(var(--d0) + .19s); }
+  .motion .top nav > a:nth-child(3) { animation-delay: calc(var(--d0) + .26s); }
+  .motion .top nav a:not(.cut) {
+    text-decoration: none; padding-bottom: 8px;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 2px;
+    transition: background-size .4s var(--ease);
+  }
+  .motion .top nav a:not(.cut):hover, .motion .top nav a:not(.cut):focus-visible { background-size: 100% 2px; }
+  .motion .top nav a[aria-current="page"]:not(.cut) { background-size: 100% 3px; }
 }
-.motion .top nav a:not(.cut):hover, .motion .top nav a:not(.cut):focus-visible { background-size: 100% 2px; }
-.motion .top nav a[aria-current="page"]:not(.cut) { background-size: 100% 3px; }
 
+/* ---------- Mobil menü: perde yukarıdan iner, yazılar maskeden yükselir ---------- */
+.motion .tg__lbl span { transition: translate .55s var(--ease); }
+.motion .tg__ico i { transition: transform .5s var(--ease), opacity .3s, width .4s var(--out); }
+.motion .top__toggle:hover .tg__ico i:nth-child(2) { width: 26px; }
 @media (max-width: 860px) {
-  .motion .top.is-closing nav > a { animation: menu-out .24s var(--ease) both; }
-  .motion .top.is-open nav > a { animation: menu-item .55s var(--out) both; }
-  .motion .top.is-open nav > a:nth-child(1) { animation-delay: .08s; }
-  .motion .top.is-open nav > a:nth-child(2) { animation-delay: .14s; }
-  .motion .top.is-open nav > a:nth-child(3) { animation-delay: .2s; }
-  .motion .top nav a:not(.cut) { background-position: 0 calc(100% - 10px); }
+  .motion .top nav {
+    display: flex; visibility: hidden; clip-path: inset(0 0 100% 0);
+    transition: clip-path .55s var(--ease) .18s, visibility 0s .75s;
+  }
+  .motion .top.is-open nav { visibility: visible; clip-path: inset(0); transition: clip-path .7s var(--ease), visibility 0s; }
+  .motion .top nav::before { translate: 0 40%; transition: translate .5s var(--ease); }
+  .motion .top.is-open nav::before { translate: 0 8%; transition: translate 1.3s var(--out) .3s; }
+  .motion .top nav::after { transform: scaleX(0); transform-origin: 0 0; transition: transform .3s var(--ease); }
+  .motion .top.is-open nav::after { transform: scaleX(1); transition: transform .8s var(--out) .45s; }
+
+  .motion .top nav a:not(.cut) > span { translate: 0 110%; transition: translate .4s var(--ease), background-size .4s var(--ease); }
+  .motion .top.is-open nav a:not(.cut) > span { translate: 0 0; transition: translate .9s var(--out) calc(.32s + var(--n) * .08s), background-size .5s var(--ease) .9s; }
+  .motion .top nav a:nth-child(1) { --n: 0; }
+  .motion .top nav a:nth-child(2) { --n: 1; }
+  .motion .top nav a:nth-child(3) { --n: 2; }
+  .motion .top nav a:not(.cut):hover > span { background-size: 100% 2px; }
+
+  .motion .top nav .cut { opacity: 0; translate: -24px 0; transition: opacity .25s, translate .4s var(--ease), color .3s var(--ease), scale .15s var(--out); }
+  .motion .top.is-open nav .cut { opacity: 1; translate: 0 0; transition: opacity .5s .55s, translate .9s var(--out) .55s, color .3s var(--ease), scale .15s var(--out); }
 }
-@keyframes menu-out { to { translate: 28px 0; opacity: 0; } }
-@keyframes menu-item { from { translate: -28px 0; opacity: 0; } }
 
 /* ---------- Butonlar: çelik dolgu çapraz kesikle girer ---------- */
 .motion .cut { position: relative; isolation: isolate; transition: color .3s var(--ease), scale .15s var(--out); }

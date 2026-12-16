@@ -127,22 +127,28 @@
       head.className = "top";
       head.innerHTML = '<div class="wrap">' +
         '<a class="top__logo" href="index.html" aria-label="Otonom Sistemleri ana sayfa"><img src="assets/img/logo-kisa-acik.svg" alt="Otonom Sistemleri" width="250" height="45"></a>' +
-        '<button class="top__toggle" type="button" aria-expanded="false" aria-controls="nav">Menü</button>' +
+        '<button class="top__toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menüyü aç">' +
+        '<span class="tg__lbl" aria-hidden="true"><span>Menü</span><span>Kapat</span></span>' +
+        '<span class="tg__ico" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
         '<nav id="nav" aria-label="Ana menü">' +
-        '<a href="haberler.html"' + cur("haberler") + ">Haberler</a>" +
-        '<a href="yayin-ekle.html"' + cur("ekle") + ">Yayın ekle</a>" +
-        '<a class="cut cut--paper" href="uye-ol.html"' + cur("uye") + ">Üye ol</a></nav></div>";
+        '<a href="haberler.html"' + cur("haberler") + "><span>Haberler</span></a>" +
+        '<a href="yayin-ekle.html"' + cur("ekle") + "><span>Yayın ekle</span></a>" +
+        '<a class="cut cut--paper" href="uye-ol.html"' + cur("uye") + "><span>Üye ol</span></a></nav></div>";
       var t = $(".top__toggle", head);
-      t.addEventListener("click", function () {
-        var open = !head.classList.contains("is-open") || head.classList.contains("is-closing");
-        if (open) { head.classList.remove("is-closing"); head.classList.add("is-open"); }
-        else if (MOTION) {
-          head.classList.add("is-closing");
-          setTimeout(function () { if (head.classList.contains("is-closing")) head.classList.remove("is-open", "is-closing"); }, 260);
-        } else head.classList.remove("is-open");
+      var narrow = matchMedia("(max-width: 860px)");
+      var setMenu = function (open) {
+        head.classList.toggle("is-open", open);
+        root.classList.toggle("menu-open", open);
         t.setAttribute("aria-expanded", open ? "true" : "false");
-        t.textContent = open ? "Kapat" : "Menü";
+        t.setAttribute("aria-label", open ? "Menüyü kapat" : "Menüyü aç");
+      };
+      t.addEventListener("click", function () { setMenu(!head.classList.contains("is-open")); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && head.classList.contains("is-open")) { setMenu(false); t.focus(); }
       });
+      window.addEventListener("pageshow", function (e) { if (e.persisted) setMenu(false); });
+      var onWidth = function () { if (!narrow.matches) setMenu(false); };
+      if (narrow.addEventListener) narrow.addEventListener("change", onWidth); else narrow.addListener(onWidth);
     }
     var band = $("[data-band]");
     if (band) {
