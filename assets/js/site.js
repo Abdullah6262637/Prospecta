@@ -9,7 +9,13 @@
   var ARROW = '<svg viewBox="0 0 22 12" aria-hidden="true" focusable="false"><path d="M0 5h18.2L14 .8 15.2 0 21.6 6 15.2 12 14 11.2 18.2 7H0z" fill="currentColor"/></svg>';
   var root = document.documentElement;
   var MOTION = root.classList.contains("motion");
-  var INK = "#06101A", STEEL = "#63676C", PAPER = "#F4F4F2", SOFT = "#E4E4E1";
+  var INK = "#012447", GOLD = "#CD993A", PAPER = "#F6F5F1", SOFT = "#EBE8E0";
+
+  /* Amblemin parçaları (logo dosyasıyla aynı koordinatlar). X'li olanlar şeritlerin aşağı uzatılmış hali. */
+  var ARCH = "M192.7 426.8L192.7 326C192.7 234.3 316.5 176.0 382.6 138.4C449.2 176.2 560.5 230.8 560.5 322.0L560.5 336.8C559.6 330.6 531.3 320.6 527.0 320.6L495.4 320.6C492.5 263.2 427.9 226.6 381.8 207.6C327.8 229.8 258.9 265.8 258.9 334.0L258.9 385.7Z";
+  var BARX = "M-68.3 620L377.2 331.5L442.2 331.5L17.2 620Z";
+  var GOLDX = "M58.4 620L468.6 341.2L533 341.2C548 341.2 558 352 560.6 367.5C553 358 541 351.5 526 351.5C512 351.5 498 359 482.2 370.4L155 620Z";
+  var ROOFX = "M194.5 620L489.1 382C516.3 360 533.9 354.5 555.6 382L743.5 620L661.8 620L511 415.9L302.1 620Z";
 
   var SEED = [
     { id: "s1", type: "haber", featured: true, date: "2026-12-11",
@@ -30,7 +36,7 @@
       body: "Depoda simülasyon senaryoları ve örnek haritalar da var." },
     { id: "s5", type: "duyuru", featured: false, date: "2026-12-20",
       title: "Atölye: ROS 2 ile ilk otonom robot",
-      summary: "İstanbul, 14.00. Üyelere ücretsiz.",
+      summary: "Osmanbey Kampüsü, 14.00. Üyelere ücretsiz.",
       body: "Kendi bilgisayarını getir. Kurulum yönergesi kayıttan sonra e-postayla gelecek." },
     { id: "s6", type: "duyuru", featured: false, date: "2026-12-31",
       title: "2027 saha takımı başvuruları açık",
@@ -66,54 +72,51 @@
     return '<time class="date" datetime="' + esc(p.date) + '">' + longDate(p.date) + (withType && p.type === "duyuru" ? "<small>Duyuru</small>" : "") + "</time>";
   }
 
-  /* ---------- Giriş sahnesi: logonun büyütülmüş hali ----------
-     Bıçak kavsi lacivert alanı keser; altında C halkası ve A bacakları bütün olarak durur. */
+  /* ---------- Giriş sahnesi: amblemin büyütülmüş hali ----------
+     Lacivert alanda kubbe yükselir, üç şerit aşağıdan çapraz uzanır ve sahnenin altından taşar. */
+  var EMB = "translate(500 30) scale(1.52)";
   var SCENE =
-    '<defs><mask id="heroCut" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1800">' +
-    '<path class="h-sweep" d="M-900 -400H1700L2000 1400H-900Z" fill="#fff"/></mask></defs>' +
-    '<rect x="-400" y="-400" width="2400" height="1800" fill="' + PAPER + '"/>' +
-    '<g class="h-par h-par--ring"><g transform="translate(1300 400) scale(.92) translate(-1300 -400)"><path class="h-ring" d="M1153.7 450.2A250 250 0 1 0 1097.9 850.4L1140.6 667.5A154 154 0 1 1 1087.0 519.2Z" fill="' + INK + '"/></g></g>' +
-    '<g class="h-par h-par--a"><g transform="translate(1300 400) scale(.92) translate(-1300 -400)"><path class="h-leg" d="M1290 240H1385L1535 880H1440Z" fill="' + INK + '"/>' +
-    '<path class="h-leg h-leg--2" d="M1225 285L1308 380L1191 880H1086Z" fill="' + INK + '"/></g></g>' +
-    '<path class="h-lid" d="M1640 12Q550 282 -40 882V1400H2000V12Z" fill="' + INK + '"/>' +
-    '<g mask="url(#heroCut)"><path d="M-40 900Q550 300 1640 30V104Q572 384 -40 982Z" fill="' + PAPER + '"/>' +
-    '<path d="M-140 1010Q562 330 1650 48Q590 388 -140 1010Z" fill="' + STEEL + '"/></g>' +
-    '<path d="M-400 -400H2000V30H1640Q550 300 -40 900V1400H-400Z" fill="' + INK + '"/>';
+    '<rect x="-400" y="-400" width="2400" height="1800" fill="' + INK + '"/>' +
+    '<g class="h-par h-par--arch"><g transform="' + EMB + '"><path class="h-arch" d="' + ARCH + '" fill="' + PAPER + '"/></g></g>' +
+    '<g class="h-par h-par--bars"><g transform="' + EMB + '">' +
+    '<path class="h-bar" d="' + BARX + '" fill="' + PAPER + '"/>' +
+    '<path class="h-bar h-bar--2" d="' + GOLDX + '" fill="' + GOLD + '"/>' +
+    '<path class="h-bar h-bar--3" d="' + ROOFX + '" fill="' + PAPER + '"/></g></g>';
   function svg(vb, body, par) {
     return '<svg viewBox="' + vb + '" preserveAspectRatio="' + (par || "xMidYMid slice") + '" aria-hidden="true" focusable="false">' + body + "</svg>";
   }
 
-  /* ---------- Logodan türeyen üç işaret (kare tuval, ortası güvenli alan) ---------- */
-  function blade(d, bg) { return '<g class="mk-blade"><path d="' + d + '" fill="' + bg + '" stroke="' + bg + '" stroke-width="18" stroke-linejoin="round"/><path d="' + d + '" fill="' + STEEL + '"/></g>'; }
+  /* ---------- Logodan türeyen üç işaret (kubbe pencereli kare tuval) ---------- */
+  function piece(cls, d, fill, t) { return '<g transform="' + t + '"><path class="' + cls + '" d="' + d + '" fill="' + fill + '"/></g>'; }
   var MARKS = {
-    ring: function (bg) {
+    kubbe: function (bg) {
+      var t = "translate(200 262) scale(.78) translate(-376.6 -282.6)";
       return '<rect width="400" height="400" fill="' + bg + '"/>' +
-        '<path class="mk-ring" d="M275.8 133.0A112 112 0 1 0 275.8 277.0L243.6 250.0A70 70 0 1 1 243.6 160.0Z" fill="' + INK + '"/>' +
-        blade("M10 338Q200 205 392 66Q210 228 10 338Z", bg);
+        piece("mk-arch", ARCH, INK, t) +
+        piece("mk-bar mk-bar--2", GOLDX, GOLD, "translate(10 -60) scale(.78)");
     },
-    peak: function (bg) {
+    serit: function (bg) {
+      var t = "translate(-60 -30) scale(.86)";
       return '<rect width="400" height="400" fill="' + bg + '"/>' +
-        '<path class="mk-leg" d="M214 70H256L330 362H288Z" fill="' + INK + '"/>' +
-        '<path class="mk-leg mk-leg--2" d="M167 170L203 214L166 362H119Z" fill="' + INK + '"/>' +
-        blade("M10 250Q190 120 392 36Q200 148 10 250Z", bg);
+        piece("mk-bar", BARX, INK, t) + piece("mk-bar mk-bar--2", GOLDX, GOLD, t) + piece("mk-bar mk-bar--3", ROOFX, INK, t);
     },
-    sweep: function (bg) {
+    cati: function (bg) {
+      var t = "translate(-330 -230) scale(1.18)";
       return '<rect width="400" height="400" fill="' + bg + '"/>' +
-        '<path class="mk-ink" d="M-10 -10H410V70Q200 120 -10 300Z" fill="' + INK + '"/>' +
-        blade("M-10 338Q210 160 410 98Q222 186 -10 338Z", bg);
+        piece("mk-bar mk-bar--2", GOLDX, GOLD, t) + piece("mk-bar mk-bar--3", ROOFX, INK, t);
     }
   };
-  var ORDER = ["ring", "peak", "sweep"];
+  var ORDER = ["kubbe", "serit", "cati"];
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function markFor(p, i) {
     if (typeof i === "number") return ORDER[i % 3];
-    return p.type === "duyuru" ? "ring" : ORDER[1 + hash(String(p.id)) % 2];
+    return p.type === "duyuru" ? "kubbe" : ORDER[1 + hash(String(p.id)) % 2];
   }
   function shot(kind) { return '<div class="shot">' + svg("0 0 400 400", MARKS[kind](SOFT)) + "</div>"; }
 
   var EDGE = '<svg class="band__edge" viewBox="0 0 1600 160" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">' +
-    '<path class="e-ink" d="M0 0H1600V6Q620 40 0 150Z" fill="' + INK + '"/>' +
-    '<path class="e-blade" d="M60 162Q640 64 1600 22Q660 104 60 162Z" fill="' + STEEL + '"/></svg>';
+    '<path class="e-ink" d="M0 0H1600V18L0 132Z" fill="' + INK + '"/>' +
+    '<path class="e-blade" d="M0 144L1600 30V46L0 160Z" fill="' + GOLD + '"/></svg>';
 
   /* ---------- Üst, bant, giriş, alt ---------- */
   function chrome() {
@@ -123,7 +126,7 @@
     if (head) {
       head.className = "top";
       head.innerHTML = '<div class="wrap">' +
-        '<a class="top__logo" href="index.html" aria-label="Otonom Sistemleri ana sayfa"><img src="assets/img/logo-kisa-acik.svg" alt="Otonom Sistemleri" width="420" height="180"></a>' +
+        '<a class="top__logo" href="index.html" aria-label="Otonom Sistemleri ana sayfa"><img src="assets/img/logo-kisa-acik.svg" alt="Otonom Sistemleri" width="250" height="45"></a>' +
         '<button class="top__toggle" type="button" aria-expanded="false" aria-controls="nav">Menü</button>' +
         '<nav id="nav" aria-label="Ana menü">' +
         '<a href="haberler.html"' + cur("haberler") + ">Haberler</a>" +
@@ -153,7 +156,7 @@
       var mq = window.matchMedia("(max-width: 860px)");
       var drawHero = function () {
         var box = $(".hero__art", hero);
-        box.innerHTML = mq.matches ? svg("560 0 1040 960", SCENE, "xMaxYMax slice") : svg("0 0 1600 900", SCENE, "xMidYMid meet");
+        box.innerHTML = mq.matches ? svg("620 200 960 720", SCENE, "xMidYMax slice") : svg("0 0 1600 900", SCENE, "xMidYMid meet");
       };
       drawHero();
       if (mq.addEventListener) mq.addEventListener("change", drawHero);
@@ -164,8 +167,8 @@
       foot.className = "roof";
       foot.innerHTML = '<div class="roof__in">' +
         (join ? '<div class="join wrap"><h2 class="wide">Ekibe katıl</h2><a class="cut cut--paper" href="uye-ol.html">Üye ol ' + ARROW + "</a></div>" : "") +
-        '<div class="foot wrap"><img src="assets/img/logo-kisa-acik.svg" alt="Otonom Sistemleri" width="420" height="180">' +
-        "<small>© " + new Date().getFullYear() + " Otonom Sistemleri, İstanbul</small>" +
+        '<div class="foot wrap"><img src="assets/img/logo-acik.svg" alt="Otonom Sistemleri, Harran Üniversitesi" width="300" height="67">' +
+        "<small>© " + new Date().getFullYear() + " Otonom Sistemleri, Harran Üniversitesi</small>" +
         '<nav aria-label="Alt menü"><a href="haberler.html">Haberler</a><a href="uye-ol.html">Üye ol</a><a href="mailto:iletisim@otonomsistemleri.org">İletişim</a></nav></div></div>';
     }
   }
@@ -230,7 +233,7 @@
       document.title = "Bulunamadı | Otonom Sistemleri";
       h1.textContent = "Bu yayın bulunamadı";
       root.innerHTML = '<div class="article"><div class="empty"><p>Yayın kaldırılmış ya da bağlantı hatalı olabilir.</p>' +
-        '<a class="cut" href="haberler.html">Haberlere dön ' + ARROW + "</a></div>" + shot("ring") + "</div>";
+        '<a class="cut" href="haberler.html">Haberlere dön ' + ARROW + "</a></div>" + shot("kubbe") + "</div>";
       return;
     }
     document.title = p.title + " | Otonom Sistemleri";
@@ -272,7 +275,7 @@
     var form = $("[data-post-form]");
     var list = $("[data-manage]");
     var count = $("[data-count]");
-    clearOnEdit(form); side("ring");
+    clearOnEdit(form); side("kubbe");
     var fresh = null, asking = null;
 
     function updateCount() { if (count) count.textContent = form.elements.title.value.length + " / 110"; }
@@ -332,7 +335,7 @@
 
   pages.uye = function () {
     var form = $("[data-member-form]");
-    clearOnEdit(form); side("peak");
+    clearOnEdit(form); side("serit");
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var el = form.elements, ok = true;
@@ -437,7 +440,7 @@
             busy = false;
             var y = Math.min(window.scrollY, 900);
             Array.prototype.forEach.call(hero.querySelectorAll(".h-par"), function (g) {
-              g.style.transform = "translateY(" + (-y * (g.classList.contains("h-par--ring") ? 0.1 : 0.2)).toFixed(1) + "px)";
+              g.style.transform = "translateY(" + (-y * (g.classList.contains("h-par--arch") ? 0.08 : 0.18)).toFixed(1) + "px)";
             });
           });
         }, { passive: true });

@@ -1,6 +1,6 @@
 # Otonom Sistemleri
 
-Robotik, otonom araçlar ve İHA üzerine çalışan bir mühendislik topluluğu için statik web sitesi.
+Harran Üniversitesi bünyesinde robotik, otonom araçlar ve İHA üzerine çalışan mühendislik topluluğu için statik web sitesi.
 
 ## Sayfalar
 
@@ -23,8 +23,11 @@ python3 -m http.server 8000
 ## Notlar
 
 - Logo (`assets/img/logo.svg`) referans görselden SVG yollarıyla çizildi; yazı tipine bağlı değil.
-  Koyu zemin için `logo-acik.svg`, yalnızca amblem için `amblem.svg` var.
+  Amblem ölçülen kenarlardan geometrik olarak kuruldu, harfler düz kenar ve yuvarlak köşelerle yeniden çizildi.
+  Koyu zemin için `logo-acik.svg`, üst menü için `logo-kisa-acik.svg` (Harran satırı yok), yalnızca amblem için `amblem.svg`.
 - Sunucu tarafı yok: yayınlar ve üyeler tarayıcının `localStorage` alanında tutulur, yani her ziyaretçi
   yalnızca kendi eklediklerini görür. Gerçek kullanım için bir arka uç (API + veritabanı) bağlanmalı.
-- Tasarım logonun geometrisinden çıkıyor: bıçak sayfayı kesen kavis, C halkası duyuruları çevreliyor, A alt bölümün çatısı, T harfinin pah kesimi buton ve alan köşeleri. Görseller aynı sahnenin farklı kadrajları. Animasyon ve geçiş yok, renk paleti logodan
-  (kâğıt `#F4F4F2`, lacivert `#06101A`, çelik gri `#63676C`).
+- Tasarım logonun geometrisinden çıkıyor: giriş sahnesi amblemin büyütülmüş hali, öne çıkan görseller ve duyurular
+  kubbe penceresinde, butonlar şeritler gibi eğik, alt bölüm altın şeritli bir çatı. Renkler logodan:
+  kâğıt `#F6F5F1`, lacivert `#012447`, altın `#CD993A`.
+- Hareketler `assets/css/motion.css` içinde. Sistemde "hareketi azalt" açıksa hiçbiri çalışmaz.
