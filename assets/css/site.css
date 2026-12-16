@@ -18,6 +18,7 @@
   --on-ink: #A9B5C6;
   --text-2: #4B5566;
   --dome-tip: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 44 100%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 0C22 0 35 32.6 44 50C35 67.4 22 100 0 100Z%27/%3E%3C/svg%3E");
+  --dome-top: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 100C0 48 32.6 19 50 0C67.4 19 100 48 100 100Z%27/%3E%3C/svg%3E");
   --arch: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 100V44C0 22 32.6 9 50 0C67.4 9 100 22 100 44V100Z%27/%3E%3C/svg%3E");
   --wrap: 1240px;
   --pad: clamp(20px, 4vw, 56px);
@@ -127,10 +128,14 @@ body[data-page="home"] .top nav .cut { display: none; }
 .notes > .more { justify-self: start; margin-left: 174px; }
 
 /* ---------- A çatısı ---------- */
-.roof { --rise: clamp(56px, 8vw, 140px); background: var(--gold); padding-top: 18px; margin-top: var(--space);
-  clip-path: polygon(0 var(--rise), 50% 0, 100% var(--rise), 100% 100%, 0 100%); }
-.roof__in { background: var(--ink); color: var(--paper); padding-top: calc(var(--rise) + 8px);
-  clip-path: polygon(0 var(--rise), 50% 0, 100% var(--rise), 100% 100%, 0 100%); }
+/* Kubbe: alt bölümün tepesi logodaki kubbe silüeti. --k kubbenin ne kadar yükseldiğini verir (0 düz, 1 tam). */
+.roof, .roof__in {
+  --k: 1;
+  -webkit-mask: var(--dome-top) 50% calc(var(--rise) * (1 - var(--k))) / var(--dw) calc(var(--rise) * var(--k) + 1px) no-repeat, linear-gradient(#000 0 0) 0 var(--rise) / 100% 100% no-repeat;
+  mask: var(--dome-top) 50% calc(var(--rise) * (1 - var(--k))) / var(--dw) calc(var(--rise) * var(--k) + 1px) no-repeat, linear-gradient(#000 0 0) 0 var(--rise) / 100% 100% no-repeat;
+}
+.roof { --rise: clamp(90px, 12vw, 210px); --dw: min(620px, 62%); background: var(--gold); padding-top: 16px; margin-top: var(--space); }
+.roof__in { --dw: calc(min(620px, 62%) - 30px); background: var(--ink); color: var(--paper); padding-top: calc(var(--rise) + 8px); }
 body[data-page="home"] .roof { margin-top: 0; }
 .join { text-align: center; padding-top: clamp(12px, 2vw, 28px); padding-bottom: clamp(64px, 8vw, 120px); }
 .join h2 { font-size: clamp(38px, 5.4vw, 84px); margin-bottom: 32px; }
