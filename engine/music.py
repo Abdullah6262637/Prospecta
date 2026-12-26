@@ -28,7 +28,11 @@ def beat(a, b, step, pat, g):
     t = a; i = 0
     while t < b: v = pat[i % len(pat)]; (add(t, drum(v), g * min(1, (t - a) / 3 + .35)) if v else None); t += step; i += 1
 beat(0.4, s("rewind", -.2), .5, (1, 0, .3, 0, .6, .3, 0, 0), .30); beat(s("pieces"), s("address"), .55, (.8, 0, .3, .3, .6, 0, .3, 0), .2); beat(s("orhan"), s("quake", -.8), .5, (1, 0, .4, .3, .7, 0, .4, 0), .32); beat(s("adrianople"), s("kosovo", 3.2), .46, (1, 0, .4, .4, .7, 0, .4, .3), .34); beat(s("bayezid"), s("nothing", -.3), .42, (1, .3, .4, 0, .8, .3, .5, .3), .38); beat(s("timur"), T["name"][1] + .4, 1.1, (1, .35), .45)
-for a in (s("bapheus", 1.7), s("bursa", .4), s("nicaea", .5), s("nicomedia", .5), s("adrianople", 1.1), s("adrianople", 6.3), s("kosovo", 1.8), T["bothdie"][1] - 2, s("nicopolis", 2), T["name"][1] + .7): add(a, drum(1, 33, 2.2), .62)
+for a in (s("bapheus", 1.7), s("bursa", .4), s("nicaea", .5), s("nicomedia", .5), s("adrianople", 1.1), s("adrianople", 6.3), s("kosovo", 1.8), s("bothdie", .2), s("nicopolis", 2), T["name"][1] + .7): add(a, drum(1, 33, 2.2), .62)
+beat(s("clash", -.3), T["clash"][1] + .3, .3, (1, .4, .6, .4, .8, .5, .7, .5), .44)
+for a in (s("address", .1), s("orhan", .1), s("bayezid", .1), s("name", -.5), s("kosovo", 3.2)): t = np.arange(int(.7 * SR)) / SR; add(a, lp(rng.standard_normal(len(t)), 1900) * np.sin(np.pi * t / .7) ** 2, .16)          # portre girişi: hışırtı
+for a in s("clash", 1.8), s("clash", 5.0), s("bapheus", 2.4), s("adrianople", 6.2), s("nicopolis", 2.4):       # kılıç şakırtısı
+    for k in range(9): t = np.arange(int(.5 * SR)) / SR; f0 = rng.uniform(1900, 4200); add(a + rng.uniform(0, 1.9), sum(np.sin(2 * np.pi * f0 * r * t) * np.exp(-t * d) for r, d in ((1, 11), (1.51, 15), (2.37, 22))) * .3, rng.uniform(.03, .09), rng.uniform(-.7, .7))
 for a in (s("rewind", .3), T["question"][1] + .1, s("nothing", -.2), s("timur", .6)): add(a - 1.6, riser(1.7)); add(a, drum(1, 31, 2.6), .6)
 t = np.arange(int(4.2 * SR)) / SR; q = lp(rng.standard_normal(len(t)), 75, 4) * np.minimum(1, t / .3) * np.exp(-t * .75) * (1 + .5 * np.sin(2 * np.pi * 7 * t)); add(s("quake", 2.4), q / np.abs(q).max(), .55); add(s("quake", 5.2), q / np.abs(q).max(), .4)
 ir = rng.standard_normal((int(2.8 * SR), 2)) * np.exp(-np.arange(int(2.8 * SR)) / SR * 2.3)[:, None]; ir = np.stack([lp(ir[:, k], 3800) for k in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0)); wet = np.stack([fftconvolve(mix[:, k], ir[:, k])[:N] for k in (0, 1)], 1); m = mix * .75 + wet * .42

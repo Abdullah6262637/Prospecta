@@ -38,7 +38,7 @@ class Base:
 
 class Film:
     def __init__(s, ep, work):
-        s.b = Base(); s.T = json.load(open(f"{work}/timing.json")); s.fonts = {}; s.work = work
+        s.b = Base(); s.T = json.load(open(f"{work}/timing.json")); s.fonts = {}; s.work = work; s.ep = ep
         s.icons = json.load(open(f"{work}/gi/package/icons.json"))["icons"]
         m = runpy.run_path(f"{ep}/scenes.py", init_globals={"T": s.T, "ease": ease, "out": out, "env": env, "CREAM": CREAM, "GOLD": GOLD, "INK": INK}); s.m = m
         s.cam = m["CAMERA"]; s.tr = m["TRACK_EVENTS"]; s.items = m["ITEMS"]; s.end = m["END"]; s.col = m["COLORS"]
@@ -184,6 +184,109 @@ class Film:
                 r = 20 + 330 * out(u); b = []
                 for j in range(72): an = j / 72 * 2 * math.pi; rr = r * (1 + .035 * math.sin(an * 9 + k * 2) + .02 * math.sin(an * 23 + k)); b.append(skia.Point(x + rr * math.cos(an), y + rr * math.sin(an)))
                 cv.drawPath(skia.Path.Polygon(b, True), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=5 * (1 - u) + 1, Color=skia.ColorSetARGB(int(220 * (1 - u)), *CREAM)))
+    # ---- çizimler
+    def art(s, n, h, flip=False):  # istenen boya küçültülmüş, önbellekli parça
+        k = (n, int(h), flip); c = s.__dict__.setdefault("_art", {})
+        if k not in c:
+            im = cv2.imread(f"{s.ep}/art/{n}.png", -1); a = im[..., 3:].astype(np.float32) / 255; rgb = np.dstack([im[..., 2::-1] * a, a * 255]).astype(np.float32); q = h / im.shape[0]
+            rgb = cv2.resize(rgb, None, fx=q, fy=q, interpolation=cv2.INTER_AREA if q < 1 else cv2.INTER_CUBIC); rgb = rgb[:, ::-1] if flip else rgb
+            if n.split("_")[0] in ("rider", "knight", "archer", "spearman", "tent", "town", "ruin", "boat"):      # açık kontur: haritada seçilsin
+                e = max(2, round(h * .022)); rgb = cv2.copyMakeBorder(rgb, e + 1, 0, e + 1, e + 1, cv2.BORDER_CONSTANT); o = cv2.GaussianBlur(cv2.dilate(rgb[..., 3], cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * e + 1, 2 * e + 1))), (0, 0), .6)[..., None] * .9; rgb = rgb + np.float32([.96, .91, .80, 1]) * o * (1 - rgb[..., 3:] / 255)
+            rgb = np.ascontiguousarray(np.clip(rgb, 0, 255).astype(np.uint8))
+            c[k] = skia.Image.fromarray(rgb, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType)
+        return c[k]
+    def put(s, cv, n, x, y, h, a=1., flip=False, shadow=True, rot=0.):   # (x, y) ayak noktası
+        im = s.art(n, h, flip); w = im.width()
+        if shadow: cv.drawOval(skia.Rect(x - w * .42, y - h * .07, x + w * .46, y + h * .07), skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(120 * a), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, h * .035 + .5)))
+        cv.save(); cv.translate(x, y); cv.rotate(rot); cv.drawImage(im, -w / 2, -h, skia.SamplingOptions(skia.FilterMode.kLinear), skia.Paint(AntiAlias=True, Alphaf=max(0., min(1., a)))); cv.restore()
+    def tag(s, cv, str_, x, y, z, a, c=INK, bg=CREAM):    # parşömen isimlik
+        ft = s.font("alegreya-sans-800-normal", z); w = ft.measureText(str_) / 2 + z * .5
+        b = svgpath(f"M{x-w-z*.3:.1f} {y:.1f}L{x-w:.1f} {y-z*.64:.1f}H{x+w:.1f}L{x+w+z*.3:.1f} {y:.1f}L{x+w:.1f} {y+z*.64:.1f}H{x-w:.1f}Z")
+        cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(110 * a), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 5))); cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(245 * a), *bg))); s.text(cv, str_, x, y + z * .33, "alegreya-sans-800-normal", z, c, a, halo=0)
+    def dust(s, cv, x, y, r, u, a=1., seed=0, c=(0xC4, 0xAE, 0x86)):     # 0..1 ömürlü toz bulutu
+        if not 0 < u < 1: return
+        g = np.random.default_rng(seed)
+        for k in range(16):
+            an, q, z = g.uniform(0, 6.28), g.uniform(.1, 1.15), g.uniform(.18, .46); v = out(u); al = .15 * a * min(1, u * 6) * (1 - ease(u))
+            cv.drawCircle(x + math.cos(an) * r * q * (.4 + v), y + math.sin(an) * r * q * .55 * (.4 + v) - r * .35 * v, r * z * (.35 + .75 * v), skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * al), *c), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, r * .16)))
+    def path(s, p, u):
+        P = np.array([s.pt(*q) for q in p]); f = lambda u: P[0] if len(P) == 1 else P[0] + (P[1] - P[0]) * u if len(P) == 2 else (1 - u) ** 2 * P[0] + 2 * u * (1 - u) * P[1] + u * u * P[2]
+        return f(u), f(min(1, u + .02)) - f(max(0, u - .02))
+    def d_troop(s, cv, t, i):      # yol boyunca yürüyen birlik; n asker, sıra düzeninde
+        a = env(t, i["t0"], i["t1"], .35, .4); u = ease((t - i["t0"] - i.get("w8", 0)) / i.get("d", 2.)); (x, y), g = s.path(i["p"], u); h = i.get("h", 74); mv = 0 < u < 1; right = i["img"].startswith(("rider", "archer", "boat"))
+        fl = (g[0] < 0) == right if abs(g[0]) > .01 else i.get("flip", False); fl = i.get("flip", fl); n = i.get("n", 3); cols = i.get("cols", min(n, 3)); P = []
+        for k in range(n): r, c = divmod(k, cols); m = min(cols, n - r * cols); P.append((x + (c - (m - 1) / 2) * h * i.get("gx", .82) + (r % 2) * h * .3, y + (r - (n - 1) // cols / 2) * h * .42, k))
+        for px, py, k in sorted(P, key=lambda q: q[1]):
+            ph = t * 9 + k * 1.7; b = abs(math.sin(ph)) * h * .06 if mv else 0
+            if "boat" in i["img"]: b = math.sin(t * 2.2 + k) * h * .02
+            if mv and "boat" not in i["img"]: s.dust(cv, px - (1 if g[0] > 0 else -1) * h * .4, py, h * .3, (t * 1.6 + k * .37) % 1, .5 * a, k)
+            s.put(cv, i["img"], px, py - b, h, a, fl, rot=math.sin(ph) * (2.2 if mv else 0))
+    def d_town(s, cv, t, i):       # şehir çizimi; düşünce bayrağı değişir, depremde yıkılır
+        a = env(t, i["t0"], i["t1"], .4, .4); x, y = s.pt(*i["at"]); h = i.get("h", 120); u = out((t - i["t0"]) / .6); h2 = h * (.7 + .3 * u); f = i.get("fall", 1e9); br = i.get("ruin", 1e9)
+        sx = math.sin(t * 60) * 7 * max(0, 1 - abs(t - br - .3) / 1.) if t > br - .7 else 0; r = ease((t - br) / .5)
+        if r < 1: s.put(cv, "town", x + sx, y + h * .4, round(h2), a * (1 if r <= 0 else 1 - r))
+        if r > 0: s.put(cv, "ruin", x + sx, y + h * .4, round(h2), a * r)
+        for tt, sd in ((f, 3), (br + .15, 8)): s.dust(cv, x, y + h * .1, h * .8, (t - tt) / 2.2, a, sd)
+        c = i.get("c", (0x7A, 0x45, 0x9E)); v = ease((t - f) / .5); c = tuple(int(p + (q - p) * v) for p, q in zip(c, (0xB4, 0x24, 0x28))); fx, fy = x, y - h * .56 - (12 * math.sin(math.pi * v)); L = h * .34
+        cv.drawLine(fx, fy + h * .1, fx, fy - h * .3, skia.Paint(AntiAlias=True, StrokeWidth=max(2, h * .025), Color=skia.ColorSetARGB(int(255 * a), 0x2A, 0x1E, 0x16)))
+        q = [fy - h * .3 + math.sin(t * 5 + j) * h * .025 * j for j in range(3)]; b = svgpath(f"M{fx:.1f} {q[0]:.1f}Q{fx+L*.5:.1f} {q[1]-h*.03:.1f} {fx+L:.1f} {q[2]+h*.08:.1f}Q{fx+L*.5:.1f} {q[1]+h*.13:.1f} {fx:.1f} {fy-h*.1:.1f}Z"); cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *c)))
+        if i.get("s"):
+            z = i.get("z", 27); tw = s.font("alegreya-sans-800-normal", z).measureText(i["s"]) / 2 + z * .8
+            if i.get("side") == "r": s.tag(cv, i["s"], x + h * .5 + tw, y + h * .1, z, a)
+            else: s.tag(cv, i["s"], x, y + h * .4 + 26, z, a)
+    def niche(s, x, y, w, h):      # sivri kemerli niş (alt orta nokta x, y)
+        l, r, t = x - w / 2, x + w / 2, y - h; return svgpath(f"M{l:.1f} {y:.1f}V{t+h*.42:.1f}C{l:.1f} {t+h*.2:.1f} {x-w*.2:.1f} {t+h*.14:.1f} {x:.1f} {t:.1f}C{x+w*.2:.1f} {t+h*.14:.1f} {r:.1f} {t+h*.2:.1f} {r:.1f} {t+h*.42:.1f}V{y:.1f}Z")
+    def bust(s, cv, n, x, y, w, col, a, flip=False, dead=0.):            # kemerin içinde portre, sarık kemerden taşar
+        h = w * 1.28; p = s.niche(x, y, w, h); sh = skia.GradientShader.MakeLinear([skia.Point(x, y - h), skia.Point(x, y)], [skia.ColorSetARGB(int(255 * a), *[int(v * .95) for v in col]), skia.ColorSetARGB(int(255 * a), *[int(v * .32) for v in col])])
+        cv.drawPath(p, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(170 * a), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, w * .06))); cv.drawPath(p, skia.Paint(AntiAlias=True, Shader=sh))
+        cv.save(); cv.clipPath(p, skia.ClipOp.kIntersect, True); im = s.art(n, round(w * .98), flip); pt = skia.Paint(AntiAlias=True, Alphaf=a)
+        if dead: m = np.eye(4, 5) * (1 - dead); m[:3, :3] += np.array([.3, .5, .1]) * dead * .75; m[3, 3] = 1; pt.setColorFilter(skia.ColorFilters.Matrix([float(v) for v in m.ravel()]))
+        cv.drawImage(im, x - im.width() / 2, y - w * .98 + 1, skia.SamplingOptions(skia.FilterMode.kLinear), pt); cv.restore()
+        for q, c in ((max(3, w * .035), CREAM), (max(1, w * .009), GOLD)): cv.drawPath(p, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=q, Color=skia.ColorSetARGB(int(255 * a), *c)))
+    def d_face(s, cv, t, i):       # haritada gezen küçük portre
+        a = env(t, i["t0"], i["t1"], .3, .4); u = ease((t - i["t0"] - i.get("w8", .6)) / i.get("d", 2.)); (x, y), _ = s.path(i["p"], u); q = out((t - i["t0"]) / .45); w = i.get("w", 104) * (.6 + .4 * q + .12 * math.sin(math.pi * q)); s.bust(cv, i["img"], x, y, w, i.get("c", (0x9A, 0x2A, 0x2C)), a, i.get("flip", False)); s.tag(cv, i["s"], x, y + 6, 25, a)
+    def d_card(s, cv, t, i):       # kenardan giren büyük portre
+        o = ease((t - i["t1"] + .55) / .55); u = out((t - i["t0"]) / .8); a = min(1, u * 1.5) * (1 - o); sd = i.get("side", 1); w = i.get("w", 430); x = W / 2 + sd * (W / 2 - w * .5 - 110 + 260 * (1 - u) + 120 * o); y = 850 if sd > 0 else 770
+        s.bust(cv, i["img"], x, y, w * (1 + .02 * (t - i["t0"])), i.get("c", (0x9A, 0x2A, 0x2C)), a, i.get("flip", False)); s.tag(cv, i["s"], x, y + 8, 54, a)
+        if i.get("sub"): s.text(cv, i["sub"], x, y + 84, "alegreya-500-italic", 38, CREAM, a)
+    def d_scene(s, cv, t, i):      # tam ekran sahne: yavaş kamera, sürüklenen toz, sinema kararması
+        a = ease((t - i["t0"]) / i.get("fi", .6)) * (1 - ease((t - i["t1"] + i.get("fo", .6)) / i.get("fo", .6))); u = (t - i["t0"]) / (i["t1"] - i["t0"]); z = i["z"][0] + (i["z"][1] - i["z"][0]) * u; fx, fy = i.get("at", (.5, .5)); c = s.__dict__.setdefault("_sc", {}); n = i["img"]
+        if n not in c: c[n] = skia.Image.open(f"{s.ep}/art/{n}.jpg")
+        cv.saveLayerAlpha(None, int(255 * a)); cv.save(); cv.translate(W * fx, H * fy); cv.scale(z, z); cv.translate(-W * fx + i.get("dx", 0) * u, -H * fy); cv.drawImageRect(c[n], skia.Rect(0, 0, W, H), skia.SamplingOptions(skia.CubicResampler.Mitchell()), skia.Paint()); cv.restore()
+        g = np.random.default_rng(3)
+        for k in range(46): px = (g.uniform(0, W) + t * g.uniform(14, 60)) % W; py = (g.uniform(0, H) - t * g.uniform(3, 14)) % H; r = g.uniform(1, 3.4); cv.drawCircle(px, py, r, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(g.uniform(20, 80)), 235, 215, 180), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, r * .6)))
+        cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H / 2), W * .62, [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(170, 0, 0, 0)], [0, .55, 1]))); cv.restore()
+    def turf(s):                   # kuşbakışı savaş ovası: gürültüden toprak, ot, dere, ağaç
+        if hasattr(s, "_turf"): return s._turf
+        g = np.random.default_rng(11); hh, ww = 1300, 2300
+        def fb(sc, o=5): return sum(cv2.resize(g.normal(0, 1, (max(2, int(hh / sc * 2 ** k)) + 3, max(2, int(ww / sc * 2 ** k)) + 3)).astype(np.float32), (ww, hh), interpolation=cv2.INTER_CUBIC) * .55 ** k for k in range(o))
+        a, b, c = fb(620, 7), fb(260, 6), fb(90, 5); n = lambda v: np.clip((v - v.mean()) / v.std() * .28 + .5, 0, 1)[..., None]; A, B, C = n(a), n(b), n(c)
+        im = np.float32([112, 100, 66]) * (1 - A) + np.float32([150, 128, 86]) * A; im = im * (1 - B * .42) + np.float32([78, 88, 52]) * B * .42; gy, gx = np.gradient(cv2.GaussianBlur(a * 26 + b * 9 + c * 2.4, (0, 0), 1.2)); im *= np.clip(1 + (gx + gy) * .55, .55, 1.5)[..., None]; im *= .86 + .28 * C; lum = im.mean(2, keepdims=True); im = (lum + (im - lum) * .72) * .80
+        yy = np.arange(hh, dtype=np.float32)[:, None]; xx = np.arange(ww, dtype=np.float32)[None]
+        for x0, am, wd in ((330, 60, 13), (2080, 45, 9)):
+            d = np.abs(xx - (x0 + am * np.sin(yy / 170 + x0) + 26 * np.sin(yy / 61))); bank = np.exp(-(d / (wd * 5)) ** 2)[..., None]; im = im * (1 - bank * .5) + np.float32([54, 70, 40]) * bank * .5; wt = np.clip(wd - d, 0, 2)[..., None] / 2; im = im * (1 - wt) + np.float32([34, 54, 60]) * wt
+        rgb = np.dstack([np.clip(im, 0, 255), np.full((hh, ww), 255)]).astype(np.uint8).copy(); sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(ww, hh, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType), rgb); cv = sf.getCanvas(); wood = b[::1]
+        for _ in range(2600):
+            x, y = g.uniform(0, ww), g.uniform(0, hh); e = max(abs(x - ww / 2) / (ww / 2), abs(y - hh / 2) / (hh / 2))
+            if wood[int(y), int(x)] / b.std() < 1.5 - e * 1.3 or e < .5: continue
+            r = g.uniform(5, 12); q = g.uniform(.8, 1.2); cv.drawCircle(x + r * .6, y + r * .7, r, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(110, 8, 10, 6))); cv.drawCircle(x, y, r, skia.Paint(AntiAlias=True, Color=skia.Color(int(50 * q), int(66 * q), int(36 * q)))); cv.drawCircle(x - r * .25, y - r * .3, r * .55, skia.Paint(AntiAlias=True, Color=skia.Color(int(72 * q), int(90 * q), int(50 * q))))
+        s._turf = skia.Image.fromarray(rgb, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType); return s._turf
+    def d_field(s, cv, t, i):      # kuşbakışı savaş: birlikler (img, sütun, sıra, [(zaman, x, y)...], çevir, kayıp zamanı)
+        a = ease((t - i["t0"]) / .5) * (1 - ease((t - i["t1"] + .5) / .5)); u = (t - i["t0"]) / (i["t1"] - i["t0"]); z = 1.16 + .12 * u; cv.saveLayerAlpha(None, int(255 * a)); cv.save(); cv.translate(W / 2, H / 2); cv.scale(z, z); cv.translate(-W / 2, -H / 2); cv.drawImage(s.turf(), -190 - 60 * u, -110); q = []
+        for bi, b in enumerate(i["units"]):
+            k = b["k"]; x, y = k[0][1:]; mv = 0.
+            for (t0, x0, y0), (t1, x1, y1) in zip(k, k[1:]):
+                if t >= t0: v = ease((t - t0) / (t1 - t0)); x, y = x0 + (x1 - x0) * v, y0 + (y1 - y0) * v; mv = math.sin(math.pi * min(1, max(0, (t - t0) / (t1 - t0))))
+            for r in range(b["rows"]):
+                for c in range(b["cols"]):
+                    m = r * b["cols"] + c; g = (math.sin(m * 12.9 + bi) * 43758.5) % 1; al = 1 - ease((t - b.get("die", 1e9) - g * 2.2) / .5) if g < b.get("loss", .55) else 1.; q.append((y + r * 50 + g * 9, x + (c - (b["cols"] - 1) / 2) * 62 + (r % 2) * 22 + g * 8, b, m, mv, al))
+        for y, x, b, m, mv, al in sorted(q, key=lambda v: v[0]):
+            if al <= .01: continue
+            ph = t * 10 + m * 1.9; fight = 1 if b.get("hit", 1e9) < t < b.get("off", 1e9) else 0; s.put(cv, b["img"], x + math.sin(ph * .9) * 3 * fight, y - abs(math.sin(ph)) * 6 * max(mv, fight * .6), 92, al, b.get("flip", False), rot=math.sin(ph) * (3 * mv + 4 * fight) + (1 - al) * 35)
+        for (tt, x, y, r) in i["dust"]:
+            for k in range(3): s.dust(cv, x + k * 40 - 40, y + k * 26 - 20, r, (t - tt - k * .28) / 2.6, 1, int(tt * 10) + k)
+        for (t0, n, x, y, c) in i["tags"]: s.tag(cv, n, x, y, 34, out((t - t0) / .4), CREAM, c)
+        cv.restore(); cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H / 2), W * .62, [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(170, 0, 0, 0)], [0, .5, 1]))); cv.restore()
     def d_year(s, cv, t, i):       # sol altta büyük yıl
         ev = [e for e in i["ev"] if e[0] <= t]
         if not ev: return
@@ -205,7 +308,7 @@ class Film:
             def arch(m): return svgpath(f"M{l+m} {y0+h-m}V{y0+190}C{l+m} {y0+110} {x-70} {y0+62} {x} {y0+m*1.3}C{x+70} {y0+62} {r-m} {y0+110} {r-m} {y0+190}V{y0+h-m}Z")
             sh = skia.GradientShader.MakeLinear([skia.Point(x, y0), skia.Point(x, y0 + h)], [skia.ColorSetARGB(int(250 * al), *c["c"]), skia.ColorSetARGB(int(250 * al), *[int(v * .28) for v in c["c"]])])
             cv.drawPath(arch(0), skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(170 * al), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 22))); cv.drawPath(arch(0), skia.Paint(AntiAlias=True, Shader=sh)); cv.drawPath(arch(11), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=2, Color=skia.ColorSetARGB(int(255 * al), *GOLD)))
-            s.icon(cv, c["icon"], x, y0 + 220, 176, CREAM, al); f = ease((t - i["fall"]) / .6) if i.get("fall") else 0
+            f = 0; cv.save(); cv.clipPath(arch(11), skia.ClipOp.kIntersect, True); im = s.art(c["img"], 300, c.get("flip", False)); cv.drawImage(im, x - im.width() / 2, y0 + 332 - 300, skia.SamplingOptions(skia.FilterMode.kLinear), skia.Paint(Alphaf=al)); cv.drawRect(skia.Rect(l, y0 + 330, r, y0 + h), skia.Paint(Color=skia.ColorSetARGB(int(255 * al), *[int(v * .30) for v in c["c"]]))); cv.restore(); cv.drawPath(arch(11), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=2, Color=skia.ColorSetARGB(int(255 * al), *GOLD)))
             s.text(cv, c["name"], x, y0 + 372, "alegreya-800-normal", 50, CREAM, al, halo=0); s.text(cv, c["of"], x, y0 + 408, "alegreya-500-italic", 30, GOLD, al, halo=0)
             s.text(cv, c["n"], x, y0 + 476, "alegreya-sans-800-normal", 44, CREAM, al * (1 - f), halo=0); s.text(cv, "modern estimates", x, y0 + 512, "alegreya-sans-500-normal", 25, CREAM, al * .75 * (1 - f), halo=0)
             if f > 0: s.text(cv, "died at Kosovo", x, y0 + 486, "alegreya-sans-800-normal", 40, GOLD, al * f, halo=0)
