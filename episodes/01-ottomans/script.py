@@ -7,7 +7,7 @@ LINES = [
  ("extent", "Behind it lies an empire on three continents, from Algiers to the Persian Gulf.", .7),
  ("rewind", "Now go back almost four hundred years.", .9),
  ("small", "This is all there was. A patch of hills in north-west Anatolia, so small that the chronicles of the day barely mention it.", .35),
- ("question", "So how did one of the smallest players on this map end up owning it?", 2.6),
+ ("question", "So how did one of the smallest players on this map end up owning it?", 6.0),
  ("pieces", "Around the year 1300, Anatolia is in pieces. The Seljuk sultanate is dying. The Mongols take tribute from the east. And a dozen Turkish principalities fight over what is left.", .35),
  ("address", "The one led by Osman is not the richest, and not the strongest. But it has the best address.", .3),
  ("byz", "It sits right against Byzantium: an ancient empire with rich towns, and too few soldiers left to guard them.", .6),
@@ -29,5 +29,5 @@ LINES = [
  ("nicopolis", "In 1396, he destroys a whole crusade at Nicopolis, and tightens the noose around Constantinople.", .7),
  ("nothing", "A hundred years after Osman, it seems that nothing can stop them.", 1.1),
  ("timur", "And then, from the east, comes a man who has spent thirty years destroying empires.", .6),
- ("name", "His name is Timur.", 3.2),
+ ("name", "His name is Timur.", 5.2),
 ]

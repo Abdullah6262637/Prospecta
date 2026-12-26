@@ -31,11 +31,17 @@ beat(0.4, s("rewind", -.2), .5, (1, 0, .3, 0, .6, .3, 0, 0), .30); beat(s("piece
 for a in (s("bapheus", 1.7), s("bursa", .4), s("nicaea", .5), s("nicomedia", .5), s("adrianople", 1.1), s("adrianople", 6.3), s("kosovo", 1.8), s("bothdie", .2), s("nicopolis", 2), T["name"][1] + .7): add(a, drum(1, 33, 2.2), .62)
 beat(s("clash", -.3), T["clash"][1] + .3, .3, (1, .4, .6, .4, .8, .5, .7, .5), .44)
 for a in (s("address", .1), s("orhan", .1), s("bayezid", .1), s("name", -.5), s("kosovo", 3.2)): t = np.arange(int(.7 * SR)) / SR; add(a, lp(rng.standard_normal(len(t)), 1900) * np.sin(np.pi * t / .7) ** 2, .16)          # portre girişi: hışırtı
-for a in s("clash", 1.8), s("clash", 5.0), s("bapheus", 2.4), s("adrianople", 6.2), s("nicopolis", 2.4):       # kılıç şakırtısı
-    for k in range(9): t = np.arange(int(.5 * SR)) / SR; f0 = rng.uniform(1900, 4200); add(a + rng.uniform(0, 1.9), sum(np.sin(2 * np.pi * f0 * r * t) * np.exp(-t * d) for r, d in ((1, 11), (1.51, 15), (2.37, 22))) * .3, rng.uniform(.03, .09), rng.uniform(-.7, .7))
+import subprocess, os                                       # kılıç: gerçek kayıt (CC0), çarpma anına oturtulur
+_e = lambda x: min(1., max(0., x)); IT = runpy.run_path(f"{ep}/scenes.py", init_globals={"T": T, "ease": _e, "out": _e, "env": lambda *a: 0, "CREAM": 0, "GOLD": 0, "INK": 0})["ITEMS"]; SW = []
+for n in (3, 9, 6, 1):
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{os.path.dirname(os.path.abspath(__file__))}/sound/clash{n}.ogg", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32); k = np.abs(x).argmax(); SW.append((x / np.abs(x).max(), k))
+fx = np.zeros((N, 2))
+for j, h in enumerate([i["t0"] + .5 for i in IT if i["k"] in ("battle", "clash")]):
+    for d, g, n in ((0, .55, j % 4), (.16, .16, (j + 1) % 4)): x, k = SW[n]; b = max(0, int((h + d) * SR) - k); y = x[:max(0, N - b)] * g; fx[b:b + len(y)] += y[:, None]
+    add(h, drum(1, 31, 2.4), .5)
 for a in (s("rewind", .3), T["question"][1] + .1, s("nothing", -.2), s("timur", .6)): add(a - 1.6, riser(1.7)); add(a, drum(1, 31, 2.6), .6)
 t = np.arange(int(4.2 * SR)) / SR; q = lp(rng.standard_normal(len(t)), 75, 4) * np.minimum(1, t / .3) * np.exp(-t * .75) * (1 + .5 * np.sin(2 * np.pi * 7 * t)); add(s("quake", 2.4), q / np.abs(q).max(), .55); add(s("quake", 5.2), q / np.abs(q).max(), .4)
 ir = rng.standard_normal((int(2.8 * SR), 2)) * np.exp(-np.arange(int(2.8 * SR)) / SR * 2.3)[:, None]; ir = np.stack([lp(ir[:, k], 3800) for k in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0)); wet = np.stack([fftconvolve(mix[:, k], ir[:, k])[:N] for k in (0, 1)], 1); m = mix * .75 + wet * .42
 v, r = sf.read(f"{w}/voice.wav"); v = np.interp(np.arange(int(len(v) * SR / r)) * r / SR, np.arange(len(v)), v); v = np.pad(v, (0, max(0, N - len(v))))[:N]; v = v - lp(v, 75)
 en = lp(np.abs(v), 3); en = np.clip(en / (np.percentile(en, 90) + 1e-9), 0, 1); m = m / np.abs(m).max() * .62 * (1 - .60 * en)[:, None]                    # konuşurken müzik kısılır
-rv = fftconvolve(v, ir[:, 0])[:N] * .035; v = v / np.abs(v).max() * .85; x = m + (v + rv)[:, None]; fd = np.minimum(1, (N - np.arange(N)) / SR / 1.6); sf.write(f"{w}/mix.wav", np.tanh(x * fd[:, None] * .95), SR); print("ok", N / SR)
+rv = fftconvolve(v, ir[:, 0])[:N] * .035; v = v / np.abs(v).max() * .85; fx = fx + np.stack([fftconvolve(fx[:, k], ir[:, k])[:N] for k in (0, 1)], 1) * .10; x = m + (v + rv)[:, None] + fx; fd = np.minimum(1, (N - np.arange(N)) / SR / 1.6); sf.write(f"{w}/mix.wav", np.tanh(x * fd[:, None] * .95), SR); print("ok", N / SR)

@@ -44,6 +44,73 @@ class Film:
         s.cam = m["CAMERA"]; s.tr = m["TRACK_EVENTS"]; s.items = m["ITEMS"]; s.end = m["END"]; s.col = m["COLORS"]
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)); s.vig = (1 - .42 * np.clip((r - .45) / .95, 0, 1) ** 1.6)[..., None]
         g = np.random.default_rng(1).normal(0, 2.2, (H, W, 1)).astype(np.float32); s.grain = g
+        s.plan()
+    # ---- bağlam isimleri: çakışmayanlar önceden seçilir, sonra yumuşak girip çıkar
+    def box(s, t, i):
+        k = i["k"]; F = lambda f, z, q: s.font(f, z).measureText(q) / 2
+        if k in ("land", "city"):
+            x, y = s.pt(*i["at"]); z = i.get("z", 32); w = F("alegreya-sans-800-normal", z, i["s"]) * (1.25 if k == "land" else 1); d = {"l": -w, "r": w}.get(i.get("side"), 0) if k == "city" else 0; return [(x + d - w - 20, y - z * 1.6, x + d + w + 20, y + z * 1.7)]
+        if k == "troop":
+            (x, y), _ = s.path(i["p"], ease((t - i["t0"] - i.get("w8", 0)) / i.get("d", 2.))); h = i.get("h", 74); c = i.get("cols", min(i.get("n", 3), 3)); rr = -(-i.get("n", 3) // c); w = h * (.5 + (c - 1) * i.get("gx", .82) / 2 + .15); return [(x - w, y - h * (1 + rr * .21), x + w, y + h * rr * .25)]
+        if k == "town": x, y = s.pt(*i["at"]); h = i.get("h", 120); w = F("alegreya-sans-800-normal", i.get("z", 27), i["s"]) + 30; sd = i.get("side"); return [(x - h * .55 - (2 * w if sd == "l" else 0), y - h * .9, x + h * .55 + (2 * w if sd == "r" else 0), y + h * .4 + 50), (x - w, y, x + w, y + h * .4 + 50)] if sd not in ("l", "r") else [(x - h * .55 - (2 * w if sd == "l" else 0), y - h * .9, x + h * .55 + (2 * w if sd == "r" else 0), y + h * .45)]
+        if k == "face": (x, y), _ = s.path(i["p"], ease((t - i["t0"] - i.get("w8", .6)) / i.get("d", 2.))); w = i.get("w", 104); return [(x - w * .7, y - w * 1.35, x + w * .7, y + 30)]
+        if k == "card": x = W / 2 + i.get("side", 1) * (W / 2 - 325); return [(x - 270, 150, x + 270, 960)]
+        if k == "battle": x, y = s.pt(*i["at"]); y = max(i.get("top", 270), y - i.get("up", 215)); w = max(150, F("cinzel-700", 58, i["s"].upper()) * 1.25); return [(x - w, y - 200, x + w, y + 110)]
+        if k == "quake": x, y = s.pt(*i["at"]); return [(x - 130, y - 130, x + 130, y + 130)]
+        if k == "arrow":
+            P = np.array([s.pt(*q) for q in i["p"]]); n = len(P) - 1; return [(q[0] - 22, q[1] - 22, q[0] + 22, q[1] + 22) for q in (sum(math.comb(n, j) * (1 - v) ** (n - j) * v ** j * P[j] for j in range(n + 1)) for v in np.linspace(0, 1, 9))]
+        return []
+    def full(s, t, m=0.): return any(i["k"] in ("scene", "field", "plate", "epic") and i["t0"] + i.get("fi", .6) + m <= t <= i["t1"] - i.get("fo", .6) - m for i in s.items)
+    def plan(s):
+        from places import PLACES, STATES
+        L = [dict(s=n, k=k, at=(x, y), p=p, w=w) for n, k, x, y, p, w in PLACES]
+        for nm, v in STATES.items():
+            ev = s.tr.get(nm)
+            for at in v[1:]:
+                if ev: L.append(dict(s=v[0], k="state", at=at, p=8, w=34, a=ev[0][0] + ev[0][2] if nm != "ottoman" else s.m["OTT0"], b=next((e[0] - .3 for e in ev if e[1] is None), 1e9), tr=nm))
+        st = {"city": ("alegreya-sans-700-normal", 25, 0), "region": ("alegreya-500-italic", 32, 3), "sea": ("alegreya-500-italic", 34, 4), "state": ("alegreya-sans-sc-800-normal", 34, 4)}
+        for q in L: q["f"], q["z"], q["sp"] = st[q["k"]]; ft = s.font(q["f"], q["z"]); q["tw"] = sum(ft.measureText(c) + q["sp"] for c in q["s"]); q["on"] = []
+        s.dt = .1; N = int(s.end / s.dt) + 2; prev = set(); hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+        for n in range(N):
+            t = n * s.dt; now = set()
+            if not s.full(t, .2):
+                s.homo(t); w = s.view(t)[2]; act = [i for i in s.items if i["t0"] - .5 <= t < i["t1"]]; B = [b for i in act if i["k"] not in ("year", "scene", "field", "plate", "epic") for b in s.box(max(t, i["t0"]), i)] + [(0, H - 210, 440, H)]; used = {i["s"].lower() for i in act if "s" in i and i["k"] in ("land", "town", "city")}
+                for j in sorted(range(len(L)), key=lambda j: -(L[j]["p"] + (20 if j in prev else 0))):
+                    q = L[j]
+                    if w > q["w"] or q["s"].lower() in used or not q.get("a", 0) <= t <= q.get("b", 1e9): continue
+                    if q["k"] == "region" and w < 5 and q["w"] > 20: continue
+                    x, y = s.pt(*q["at"]); h = q["z"]
+                    if q["k"] == "city": b = (x - 10, y - h * .7, x + 16 + q["tw"], y + h * .7)
+                    else: b = (x - q["tw"] / 2 - 8, y - h * .7, x + q["tw"] / 2 + 8, y + h * .6)
+                    if b[0] < 30 or b[2] > W - 30 or b[1] < 24 or b[3] > H - 24 or any(hit(b, o) for o in B): continue
+                    if q["k"] == "state":
+                        nm = q["tr"]; cur = [e for e in s.tr[nm] if e[0] <= t]
+                        if not cur or cur[-1][1] is None: continue
+                        d = s.b.sdf[s.b.ix[f"{nm}/{cur[-1][1]}"]]; mx, my = merc(*q["at"], 256); v = d[min(d.shape[0] - 1, max(0, int((my - Y0 * 256) / K))), min(d.shape[1] - 1, max(0, int((mx - X0 * 256) / K)))]
+                        if v > -32: continue                       # ad, kendi toprağının dışına taşmasın
+                        if nm != "ottoman":                        # Osmanlı toprağının üstüne düşen ad gizlenir
+                            oc = [e for e in s.tr["ottoman"] if e[0] <= t][-1][1]; od = s.b.sdf[s.b.ix[f"ottoman/{oc}"]]; dl = q["tw"] / 2 / W * w
+                            if min(od[min(od.shape[0] - 1, max(0, int((merc(q["at"][0] + e, q["at"][1], 256)[1] - Y0 * 256) / K))), min(od.shape[1] - 1, max(0, int((merc(q["at"][0] + e, q["at"][1], 256)[0] - X0 * 256) / K)))] for e in (-dl, -dl / 2, 0, dl / 2, dl)) < 0: continue
+                    B.append((b[0] - 10, b[1] - 5, b[2] + 10, b[3] + 5)); now.add(j); used.add(q["s"].lower())
+            for j in now: L[j]["on"].append(n)
+            prev = now
+        s.lab = []
+        for q in L:
+            v = np.zeros(N, np.float32); v[q["on"]] = 1; e = np.flatnonzero(np.diff(np.r_[0, v, 0]))
+            for a, b in zip(e[::2], e[1::2]):
+                if b - a < 16: v[a:b] = 0
+                else: v[a:a + 4] = (.2, .45, .7, .9); v[b - 4:b] = (.9, .7, .45, .2)
+            if v.any(): q["v"] = v; s.lab.append(q)
+    def names(s, cv, t):
+        for q in s.lab:
+            a = float(np.interp(t / s.dt, np.arange(len(q["v"])), q["v"]))
+            if a < .02: continue
+            x, y = s.pt(*q["at"]); k = q["k"]; ft = s.font(q["f"], q["z"]); c = {"sea": (0x8F, 0xB4, 0xC4), "region": (0xEC, 0xDD, 0xBC)}.get(k, CREAM); a *= {"sea": .72, "region": .72, "city": .95, "state": .95}[k]
+            D = skia.Paint(AntiAlias=True, Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=5, StrokeJoin=skia.Paint.kRound_Join, Color=skia.ColorSetARGB(int((60 if k == "sea" else 130) * a), 10, 10, 12)); P = skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *c))
+            if k == "city": cv.drawCircle(x, y, 6, D); cv.drawCircle(x, y, 4.2, P); cv.drawString(q["s"], x + 14, y + 8, ft, D); cv.drawString(q["s"], x + 14, y + 8, ft, P); continue
+            for pn in (D, P):
+                xx = x - q["tw"] / 2
+                for ch in q["s"]: cv.drawString(ch, xx, y + q["z"] * .3, ft, pn); xx += ft.measureText(ch) + q["sp"]
     # ---- kamera
     def view(s, t):
         k = s.cam; i = 0
@@ -114,16 +181,19 @@ class Film:
             ln = (np.exp(-(d / w) ** 2) * fade * (.95 if name == "ottoman" else .55))[..., None]; line = line * (1 - al[..., None] * fade) + ln
         return lc * (1 - line) + np.float32([246, 228, 190]) * line
     def frame(s, t):
+        if s.full(t): return s.top(np.dstack([np.zeros((H, W, 3), np.uint8), np.full((H, W), 255, np.uint8)]).copy(), t, False)
         lc, sc, land, riv, sh, inv = s.ground(t); lc = s.territories(t, lc, land, sh, inv)
         lc = lc * (1 - riv * .5) + np.float32([26, 50, 62]) * riv * .5
         im = sc * (1 - land) + lc * land
         coast = np.clip(1 - np.abs(land - .5) * 2, 0, 1); im = im * (1 - coast * .45) + np.float32([232, 214, 178]) * coast * .45 * .8
         im = im * s.vig + np.roll(s.grain, (int(t * FPS) * 97 % H, int(t * FPS) * 61 % W), (0, 1))
         f = s.m.get("DIM", lambda t: 0)(t); im = im * (1 - f)
-        rgba = np.empty((H, W, 4), np.uint8); rgba[..., :3] = np.clip(im, 0, 255); rgba[..., 3] = 255
+        rgba = np.empty((H, W, 4), np.uint8); rgba[..., :3] = np.clip(im, 0, 255); rgba[..., 3] = 255; return s.top(rgba, t, True)
+    def top(s, rgba, t, mp):
         sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType), rgba); cv = sf.getCanvas()
+        if mp: s.names(cv, t)
         for it in s.items:
-            if it["t0"] <= t < it["t1"]: getattr(s, "d_" + it["k"])(cv, t, it)
+            if it["t0"] <= t < it["t1"] and (mp or it["k"] in ("scene", "field", "plate", "epic", "versus", "clash", "year", "ending", "card", "picture")): getattr(s, "d_" + it["k"])(cv, t, it)
         k = s.m["CURTAIN"](t)
         if k > 0: cv.drawColor(skia.ColorSetARGB(int(255 * k), 8, 8, 9))
         cv.flush() if hasattr(cv, "flush") else None
@@ -171,11 +241,31 @@ class Film:
         pts = np.concatenate([B + N * th, [h + N[-1] * w * 1.12, tip, h - N[-1] * w * 1.12], (B - N * th)[::-1]]); b = skia.Path.Polygon([skia.Point(*map(float, p)) for p in pts], True)
         c = i.get("c", CREAM); cv.save(); cv.translate(3, 5); cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(130 * a), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 5))); cv.restore()
         cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *c)))
-    def d_battle(s, cv, t, i):
-        a = env(t, i["t0"], i["t1"], .25, .4); x, y = s.pt(*i["at"]); u = (t - i["t0"]) / .5; z = 74 * (1 + .9 * (1 - out(u)))
-        cv.drawPath(s.diamond(x, y, z * .72), skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(235 * a), 0x1A, 0x14, 0x12))); cv.drawPath(s.diamond(x, y, z * .64), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=2, Color=skia.ColorSetARGB(int(255 * a), *GOLD)))
-        s.icon(cv, "crossed-swords", x, y, z * .62, CREAM, a); s.text(cv, i["s"], x, y + 88, "alegreya-sans-700-normal", 32, CREAM, a)
-        if i.get("sub"): s.text(cv, i["sub"], x, y + 120, "alegreya-sans-500-normal", 26, GOLD, a)
+    def sword(s, cv, x, y, ang, L, at, kind, a):       # (x, y) namlunun 'at' oranındaki noktası; ang 0 = uç yukarı
+        cv.save(); cv.translate(x, y); cv.rotate(ang); cv.scale(L / 300 * (-1 if kind == "rkilij" else 1), L / 300); cv.translate(0, 60 + 210 * at - 60); C = lambda r, g, b, q=1.: skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a * q), r, g, b)); kl = "kilij" in kind
+        # yerel: kabza (0, 0) altında, namlu yukarı 0..-240
+        if kl: B, F = "M-8 0C-9 -80 -4 -150 22 -205C26 -216 34 -228 47 -240C46 -220 43 -204 37 -190C16 -140 7 -80 8 0Z", "M0 0C-1 -80 6 -145 29 -198C35 -212 40 -226 47 -240C46 -220 43 -204 37 -190C16 -140 7 -80 8 0Z"
+        else: B, F = "M-9 0L-6 -218L0 -240L6 -218L9 0Z", "M0 0L0 -240L6 -218L9 0Z"
+        cv.save(); cv.translate(5, 7); cv.drawPath(svgpath(B), skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(150 * a), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 6))); cv.restore()
+        cv.drawPath(svgpath(B), C(0xF4, 0xF1, 0xE8)); cv.drawPath(svgpath(F), C(0xA9, 0xB0, 0xB6)); cv.drawPath(svgpath(B), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=1.6, Color=skia.ColorSetARGB(int(255 * a), 0x24, 0x26, 0x2A)))
+        g = C(0xD8, 0xA8, 0x48); k = C(0x2A, 0x1C, 0x16)
+        if kl: cv.drawPath(svgpath("M-6 0C-6 16 -5 30 -14 44C-22 54 -16 62 -4 58C6 54 7 24 6 0Z"), k); cv.drawPath(svgpath("M-34 -3C-20 3 -12 -8 0 -12C12 -8 20 3 34 -3L34 5C20 9 12 8 0 12C-12 8 -20 9 -34 5Z"), g)
+        else: cv.drawRoundRect(skia.Rect(-5, 2, 5, 48), 4, 4, k); cv.drawPath(svgpath("M-38 -7L0 -4L38 -7L38 3L0 7L-38 3Z"), g); cv.drawCircle(0, 54, 8.5, g)
+        cv.restore()
+    def d_clash(s, cv, t, i, x=None, y=None):  # iki kılıç gelir, çarpar, birbirinin üstünde kayıp kenetlenir
+        x = i.get("x", x); y = i.get("y", y); L = i.get("L", 230); q = t - i["t0"]; h = q - .5; z = ease((t - i["t1"] + .45) / .45); a = 1 - z; at = .62
+        if h < 0: v = max(0., q / .5) ** 2.4; ang = 108 - 64 * v; dx = 430 * (1 - v); a *= min(1, q / .18)
+        else: ang = 44 + 13 * math.exp(-6.5 * h) * math.sin(21 * h) - 0; dx = -9 * math.exp(-8 * h) * math.sin(24 * h) + 90 * z; at = .62 - .20 * ease((h - .12) / .55); ang += 5 * ease((h - .12) / .55)
+        for sg, kd in ((1, i.get("right", "sword")), (-1, i.get("left", "kilij"))): s.sword(cv, x + sg * dx, y, -sg * ang if False else sg * ang * -1, L, at, "rkilij" if kd == "kilij" and sg < 0 else kd, a)
+        if 0 <= h < .6:
+            fl = 1 - out(h / .28); g = np.random.default_rng(int(i["t0"] * 10))
+            if fl > 0: cv.drawCircle(x, y, L * .75, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial(skia.Point(x, y), L * .75, [skia.ColorSetARGB(int(235 * fl), 255, 246, 220), skia.ColorSetARGB(int(90 * fl), 255, 205, 120), skia.ColorSetARGB(0, 255, 190, 90)], [0, .22, 1])))
+            for _ in range(26):
+                an, v, li = g.uniform(-3.0, .0) if g.random() < .8 else g.uniform(0, 3.1), g.uniform(.6, 2.2) * L, g.uniform(.25, .58)
+                if h < li: u = h / li; f = lambda e: (x + math.cos(an) * v * out(e) * .62, y + math.sin(an) * v * out(e) * .62 + 210 * (e * li) ** 2 * 1.6); p0, p1 = f(max(0, u - .13)), f(u); cv.drawLine(*p0, *p1, skia.Paint(AntiAlias=True, StrokeWidth=3.2 * (1 - u) + .6, StrokeCap=skia.Paint.kRound_Cap, Color=skia.ColorSetARGB(int(255 * (1 - u * .6)), 255, 226, 160)))
+        if h > .05:
+            n = i["s"].upper(); fz = i.get("z", 58); u = out((h - .05) / .7); s.text(cv, n, x, y - L * .60 - 14 + 16 * (1 - u), "cinzel-700", fz, CREAM, u * (1 - z), sp=fz * (.06 + .16 * u), halo=.8)
+    def d_battle(s, cv, t, i): x, y = s.pt(*i["at"]); s.d_clash(cv, t, i, x, max(i.get("top", 270), y - i.get("up", 215)))
     def d_quake(s, cv, t, i):
         x, y = s.pt(*i["at"])
         for k in range(4):
@@ -257,6 +347,16 @@ class Film:
         g = np.random.default_rng(3)
         for k in range(46): px = (g.uniform(0, W) + t * g.uniform(14, 60)) % W; py = (g.uniform(0, H) - t * g.uniform(3, 14)) % H; r = g.uniform(1, 3.4); cv.drawCircle(px, py, r, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(g.uniform(20, 80)), 235, 215, 180), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, r * .6)))
         cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H / 2), W * .62, [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(170, 0, 0, 0)], [0, .55, 1]))); cv.restore()
+    def d_plate(s, cv, t, i):      # gerçek eser/fotoğraf: iki kadraj arasında yavaş kamera; v = (merkez x, merkez y, genişlik) 0..1
+        q = t - i["t0"]; D = i["t1"] - i["t0"]; a = ease(q / i.get("fi", .4)) * (1 - ease((q - D + i.get("fo", .4)) / i.get("fo", .4))); c = s.__dict__.setdefault("_sc", {}); n = i["img"]
+        if n not in c: c[n] = skia.Image.open(f"{s.ep}/art/{n}.jpg")
+        im = c[n]; iw, ih = im.width(), im.height(); u = q / D; u = u + (out(u) - u) * .5; cx, cy, w = [i["a_"][k] + (i["b_"][k] - i["a_"][k]) * u for k in range(3)]; w *= iw; h = w * H / W
+        x = min(max(cx * iw - w / 2, 0), iw - w); y = min(max(cy * ih - h / 2, 0), ih - h); cv.saveLayerAlpha(None, int(255 * a))
+        cv.drawImageRect(im, skia.Rect(x, y, x + w, y + h), skia.Rect(0, 0, W, H), skia.SamplingOptions(skia.CubicResampler.Mitchell()), skia.Paint(ColorFilter=skia.ColorFilters.Matrix([.93, .05, .02, 0, -.02, .03, .93, .03, 0, -.025, .03, .08, .84, 0, -.02, 0, 0, 0, 1, 0])))
+        cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H / 2), W * .64, [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(185, 0, 0, 0)], [0, .5, 1])))
+        if i.get("s"):
+            ft = s.font("alegreya-500-italic", 38); b = ease((q - .35) / .5); tw = ft.measureText(i["s"]); cv.drawString(i["s"], W - 84 - tw, H - 74, ft, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(235 * b), 0, 0, 0), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=9, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 9))); cv.drawString(i["s"], W - 84 - tw, H - 74, ft, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * b), *CREAM)))
+        cv.restore()
     def turf(s):                   # kuşbakışı savaş ovası: gürültüden toprak, ot, dere, ağaç
         if hasattr(s, "_turf"): return s._turf
         g = np.random.default_rng(11); hh, ww = 1300, 2300
@@ -297,15 +397,37 @@ class Film:
         if pre: x += s.text(cv, "c.", x, H - 74, "alegreya-500-italic", 54, GOLD, a, al=0) + 12
         ft = "alegreya-800-normal"; cw = max(s.font(ft, 104).measureText(c) for c in "0123456789")
         for k, c in enumerate(y): s.text(cv, c, x + cw * (k + .5), H - 74, ft, 104, CREAM, a)
-    def d_title(s, cv, t, i):
-        a = env(t, i["t0"], i["t1"], .7, .6); u = out((t - i["t0"]) / 1.4)
-        s.text(cv, i["s"], W / 2, H / 2 + 20, "alegreya-800-normal", i.get("z", 128), CREAM, a, sp=2 + 10 * (1 - u), halo=.6)
-        w = 210 * u; p = skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *GOLD)); cv.drawRect(skia.Rect(W / 2 - w, H / 2 + 62, W / 2 + w, H / 2 + 65), p)
-        s.text(cv, i["sub"], W / 2, H / 2 + 122, "alegreya-500-italic", 48, GOLD, a, halo=.6)
+    def layers(s):                 # obanın manzarası: gök + dağların önü ayrı katman
+        if hasattr(s, "_ly"): return s._ly
+        im = cv2.cvtColor(cv2.imread(f"{s.ep}/art/camp.jpg"), cv2.COLOR_BGR2RGB); R = np.array([(0, 168), (170, 180), (225, 160), (310, 165), (345, 175), (480, 175), (510, 172), (570, 181), (600, 196), (616, 184), (690, 195), (725, 215), (800, 212), (890, 238), (960, 236), (1060, 222), (1130, 240), (1230, 249), (1275, 234), (1333, 240), (1349, 238), (1351, 219), (1363, 220), (1365, 236), (1389, 238), (1391, 226), (1401, 227), (1403, 236), (1430, 233), (1511, 230), (1521, 218), (1531, 229), (1547, 226), (1549, 215), (1579, 216), (1581, 226), (1635, 223), (1641, 236), (1696, 234), (1699, 254), (1760, 267), (1860, 259), (1920, 251)], np.float32)
+        rid = np.interp(np.arange(W), R[:, 0], R[:, 1]).astype(np.float32); yy = np.arange(H, dtype=np.float32)[:, None]; soft = np.interp(np.arange(W), [0, 560, 760, 1920], [7, 5, 1.6, 1.0]).astype(np.float32); al = np.clip((yy - rid) / (soft * 2) + .5, 0, 1)
+        fo = np.dstack([im * al[..., None], al * 255]).astype(np.uint8); sk = im[2:158].astype(np.float32); up = cv2.resize(sk[::-1, ::-1], (W, 330), interpolation=cv2.INTER_CUBIC); lo = cv2.resize(sk, (W, 420), interpolation=cv2.INTER_CUBIC); ram = np.linspace(0, 1, 120)[:, None, None]
+        sky = np.concatenate([up[:-120], up[-120:] * (1 - ram) + lo[:120] * ram, lo[120:], np.repeat(lo[-1:], 260, 0)]); sky = cv2.GaussianBlur(sky, (0, 0), 1.4); xx = np.linspace(0, 1, W)[None, :, None]; gy = np.arange(len(sky))[:, None, None]; sky += np.float32([120, 86, 44]) * np.exp(-((xx - .93) / .30) ** 2 - ((gy - 600) / 150) ** 2)
+        sky = np.dstack([np.clip(sky, 0, 255), np.full(sky.shape[:2], 255)]).astype(np.uint8); g = np.random.default_rng(4); f = sum(cv2.resize(g.normal(0, 1, (3 * 2 ** k + 2, 6 * 2 ** k + 2)).astype(np.float32), (2600, 420), interpolation=cv2.INTER_CUBIC) * .6 ** k for k in range(5)); f = np.clip((f - f.mean()) / f.std() * .3 + .38, 0, 1) * np.sin(np.linspace(0, math.pi, 420))[:, None] ** 1.5
+        fog = np.dstack([np.float32([172, 178, 188])[None, None] * f[..., None], f * 255]).astype(np.uint8); mk = lambda q: skia.Image.fromarray(np.ascontiguousarray(q), skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType); s._ly = mk(sky), mk(fo), mk(fog); return s._ly
+    def d_epic(s, cv, t, i):       # film başlığı: harfler dağların ardında, ufuktaki ışıktan doğar
+        q = t - i["t0"]; D = i["t1"] - i["t0"]; a = ease(q / i.get("fi", .6)) * (1 - ease((q - D + i.get("fo", .6)) / i.get("fo", .6))); sky, fo, fog = s.layers(); S = skia.SamplingOptions(skia.CubicResampler.Mitchell()); u = q / D
+        cv.drawColor(skia.ColorSetARGB(int(255 * ease(q / .3)), 0, 0, 0)); cv.saveLayerAlpha(None, int(255 * a)); z = 1.05 + .035 * u; cv.save(); cv.translate(W / 2, 560); cv.scale(z, z); cv.translate(-W / 2, -560); dn = 345 - 10 * u
+        cv.drawImage(sky, 0, -70 + 14 * u, S); T, fz = i["s"], 236; ft = s.font("cinzel-700", fz); ws = [ft.measureText(c) + 6 + 8 * u for c in T]; x0 = W / 2 - (sum(ws) - 6) / 2; by = 602 - 34 * out(q / 4.2); r = 260 + 2100 * ease((q - .35) / 3.0)
+        cv.saveLayer(); L = skia.GradientShader.MakeLinear([skia.Point(0, by - 200), skia.Point(0, by)], [skia.Color(0xF2, 0xEC, 0xDF), skia.Color(0xE9, 0xC4, 0x8C)])
+        def go(pn, dx=0, dy=0):
+            x = x0
+            for c, w in zip(T, ws): cv.drawString(c, x + dx, by + dy, ft, pn); x += w
+        go(skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(150, 10, 10, 14), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 16)), 0, 6); go(skia.Paint(AntiAlias=True, Shader=L))
+        s2 = s.font("cinzel-600", 54); xx = x0 + 10
+        for c in i.get("pre", ""): cv.drawString(c, xx, by - 206, s2, skia.Paint(AntiAlias=True, Color=skia.Color(0xF0, 0xE6, 0xD2))); xx += s2.measureText(c) + 20
+        cv.drawRect(skia.Rect(-200, -200, W + 200, H + 200), skia.Paint(BlendMode=skia.BlendMode.kDstIn, Shader=skia.GradientShader.MakeRadial(skia.Point(1790, 600), r, [skia.ColorSetARGB(255, 0, 0, 0), skia.ColorSetARGB(255, 0, 0, 0), skia.ColorSetARGB(0, 0, 0, 0)], [0, .62, 1]))); cv.restore()
+        cv.drawImage(fog, -520 + 46 * q, 400, S, skia.Paint(Alphaf=.42)); cv.drawImage(fo, 0, dn, S); cv.drawImage(fog, -120 - 60 * q, 560, S, skia.Paint(Alphaf=.55)); cv.restore()
+        cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H / 2), W * .64, [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(190, 0, 0, 0)], [0, .5, 1]))); cv.restore()
+    def d_ending(s, cv, t, i):     # siyahta, ışığın üstünden geçtiği tek satır
+        q = t - i["t0"]; cv.drawColor(skia.ColorSetARGB(int(255 * ease(q / .35)), 6, 6, 7)); fz = 118; ft = s.font("cinzel-600", fz); T = i["s"]; ws = [ft.measureText(c) + 26 + 3 * q for c in T]; x = W / 2 - (sum(ws) - 26) / 2; c0 = 200 + 1750 * ease((q - .5) / 2.6)
+        sh = skia.GradientShader.MakeLinear([skia.Point(c0 - 900, 0), skia.Point(c0 + 260, 0)], [skia.ColorSetARGB(255, 0xD9, 0xCB, 0xAE), skia.ColorSetARGB(255, 0xFF, 0xF2, 0xD4), skia.ColorSetARGB(0, 0xE2, 0xB1, 0x4E)], [0, .72, 1])
+        if q > .5:
+            for c, w in zip(T, ws): cv.drawString(c, x, H / 2 + 40, ft, skia.Paint(AntiAlias=True, Shader=sh)); x += w
     def d_versus(s, cv, t, i):     # sivri kemerli iki levha
         a = 1 - ease((t - i["t1"] + .5) / .5)
         for k, c in enumerate(i["side"]):
-            u = out((t - i["t0"] - k * .18) / .8); w, h = 380, 560; x = W / 2 + (-1, 1)[k] * (w / 2 + 62 + 240 * (1 - u)); y0 = 190; al = a * min(1, u * 1.4); l, r = x - w / 2, x + w / 2
+            u = out((t - i["t0"] - k * .18) / .8); w, h = 380, 560; x = W / 2 + (-1, 1)[k] * (w / 2 + 210 + 240 * (1 - u)); y0 = 230; al = a * min(1, u * 1.4); l, r = x - w / 2, x + w / 2
             def arch(m): return svgpath(f"M{l+m} {y0+h-m}V{y0+190}C{l+m} {y0+110} {x-70} {y0+62} {x} {y0+m*1.3}C{x+70} {y0+62} {r-m} {y0+110} {r-m} {y0+190}V{y0+h-m}Z")
             sh = skia.GradientShader.MakeLinear([skia.Point(x, y0), skia.Point(x, y0 + h)], [skia.ColorSetARGB(int(250 * al), *c["c"]), skia.ColorSetARGB(int(250 * al), *[int(v * .28) for v in c["c"]])])
             cv.drawPath(arch(0), skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(170 * al), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 22))); cv.drawPath(arch(0), skia.Paint(AntiAlias=True, Shader=sh)); cv.drawPath(arch(11), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=2, Color=skia.ColorSetARGB(int(255 * al), *GOLD)))
@@ -313,7 +435,6 @@ class Film:
             s.text(cv, c["name"], x, y0 + 372, "alegreya-800-normal", 50, CREAM, al, halo=0); s.text(cv, c["of"], x, y0 + 408, "alegreya-500-italic", 30, GOLD, al, halo=0)
             s.text(cv, c["n"], x, y0 + 476, "alegreya-sans-800-normal", 44, CREAM, al * (1 - f), halo=0); s.text(cv, "modern estimates", x, y0 + 512, "alegreya-sans-500-normal", 25, CREAM, al * .75 * (1 - f), halo=0)
             if f > 0: s.text(cv, "died at Kosovo", x, y0 + 486, "alegreya-sans-800-normal", 40, GOLD, al * f, halo=0)
-        s.icon(cv, "crossed-swords", W / 2, 470, 92 * out((t - i["t0"] - .4) / .5) + .1, CREAM, a)
 
 if __name__ == "__main__":
     f = Film(sys.argv[1], sys.argv[2]); mode = sys.argv[3]
