@@ -46,15 +46,15 @@ ITEMS = [
  I("scene", s("small", 2.7), s("question", .5), img="camp", z=(1.0, 1.13), at=(.55, .55), fi=.7, fo=.8),
  I("title", e("question", .15), s("pieces", -.05), s="The Ottomans", sub="How a frontier clan built an empire"),
  # --- parçalanmış Anadolu
- I("land", A0, A1, at=(37.8, 39.4), s="ILKHANATE", z=42), I("land", A0 + .2, A1, at=(38.6, 38.85), s="Mongol rule", z=26, sp=1),
+ I("land", A0, A1, at=(37.8, 39.4), s="ILKHANATE", z=42), I("land", A0 + .2, s("pieces", 5.6), at=(38.6, 38.85), s="Mongol rule", z=26, sp=1),
  I("land", A0 + .1, s("byz", .2), at=(26.0, 41.45), s="BYZANTIUM", z=34), I("land", A0 + .3, A1, at=(36.4, 34.4), s="MAMLUKS", z=34), I("land", A0 + .4, A1, at=(39.6, 41.15), s="TREBIZOND", z=24, sp=2),
- I("troop", s("pieces", 5.0), s("pieces", 9.2), img="rider_blue", p=[(40.4, 40.3), (36.2, 40.05)], n=5, cols=3, h=96, d=3.0),
+ I("troop", s("pieces", 5.0), s("pieces", 9.2), img="rider_blue", p=[(41.0, 37.7), (36.4, 38.1)], n=5, cols=3, h=96, d=3.0),
  *[I("land", s("pieces", 7.4 + .28 * j), s("address", .5), at=p, s=n, z=z, sp=1.5) for j, (n, p, z) in enumerate([("Karasi", (27.6, 39.55), 24), ("Saruhan", (27.6, 38.68), 24), ("Aydın", (27.75, 38.02), 24), ("Menteşe", (28.4, 37.15), 24), ("Germiyan", (29.6, 38.95), 28), ("Hamid", (30.7, 37.5), 26), ("Karaman", (33.0, 37.6), 32), ("Candar", (33.8, 41.55), 26)])],
  I("troop", s("pieces", 10.0), s("bapheus", .2), img="tent", p=[(30.2, 39.98)], n=1, h=84),
  I("card", s("address", .1), e("address", .3), img="osman", s="Osman", sub="leader of the clan", side=1, flip=True),
  # --- zengin komşu
- *[I("town", s("byz", d), t1, at=p, s=n, h=h, z=z, side="r" if n[:3] == "Nic" else "b") for d, t1, p, n, h, z in ((1.0, s("bapheus", 0), CPL, "Constantinople", 150, 28), (3.4, s("bapheus", .4), BUR, "Bursa", 104, 24), (3.8, s("bapheus", .4), NIC, "Nicaea", 104, 24), (4.2, s("bapheus", .4), NMD, "Nicomedia", 104, 24))],
- I("troop", s("byz", 5.2), s("bapheus", .2), img="spearman", p=[(28.05, 41.28)], n=2, h=84, gx=.7),
+ *[I("town", s("byz", d), t1, at=p, s=n, h=h, z=z, side="r" if n[:3] == "Nic" else "l" if n[0] == "C" else "b") for d, t1, p, n, h, z in ((1.0, s("bapheus", 0), CPL, "Constantinople", 150, 28), (3.4, s("bapheus", .4), BUR, "Bursa", 104, 24), (3.8, s("bapheus", .4), NIC, "Nicaea", 104, 24), (4.2, s("bapheus", .4), NMD, "Nicomedia", 104, 24))],
+ I("troop", s("byz", 5.2), s("bapheus", .2), img="spearman", p=[(27.6, 41.55)], n=2, h=84, gx=.7),
  # --- Bapheus
  I("troop", s("bapheus", .6), s("bapheus", 5.8), img="spearman", p=[(29.35, 41.0), (29.62, 40.80)], n=6, h=122, d=1.6, gx=.52),
  I("troop", s("bapheus", .5), s("bapheus", 5.8), img="rider", p=[(30.45, 40.05), (30.55, 40.4), (30.18, 40.62)], n=5, h=130, d=1.8, gx=.62), I("battle", s("bapheus", 2.4), s("bapheus", 5.6), at=(29.9, 40.72), s="Bapheus"),
@@ -64,7 +64,7 @@ ITEMS = [
  # --- Orhan şehirleri alır
  *[I("town", s("orhan", .3 + .15 * j), s("quake", .5), at=p, s=n, h=128, z=30, side="r" if n[:3] == "Nic" else "b", fall=s(k, 1.0)) for j, (k, n, p) in enumerate((("bursa", "Bursa", BUR), ("nicaea", "Nicaea", NIC), ("nicomedia", "Nicomedia", NMD)))],
  I("card", s("orhan", .1), s("bursa", .5), img="orhan", s="Orhan", sub="son of Osman", side=-1, w=400, c=GRN),
- I("troop", s("bursa", -.2), s("nicaea", .2), img="rider", p=[(29.9, 39.75), (29.5, 39.85), (29.32, 40.05)], n=4, cols=2, h=108, d=1.2), I("troop", s("nicaea", -.1), s("nicomedia", .2), img="rider", p=[(29.35, 40.05), (29.45, 39.95), (29.66, 40.13)], n=4, cols=2, h=108, d=1.1), I("troop", s("nicomedia", -.1), s("rulers", 1.9), img="rider", p=[(30.1, 40.3), (30.8, 40.35), (30.62, 40.58)], n=4, cols=2, h=108, d=1.1),
+ I("troop", s("bursa", -.2), s("nicaea", .2), img="rider", p=[(29.9, 39.75), (29.5, 39.85), (29.32, 40.05)], n=4, cols=2, h=108, d=1.2), I("troop", s("nicaea", -.1), s("nicomedia", .2), img="rider", p=[(29.35, 40.05), (29.4, 39.85), (29.45, 40.0)], n=4, cols=2, h=108, d=1.1), I("troop", s("nicomedia", -.1), s("rulers", 1.9), img="rider", p=[(30.1, 40.3), (30.75, 40.2), (30.6, 40.42)], n=4, cols=2, h=108, d=1.1),
  I("face", s("rulers", .1), s("quake", .4), img="orhan", s="Orhan", p=[(30.75, 39.95)], w=140, c=GRN),
  # --- deprem ve geçiş
  I("town", s("quake", 1.6), s("walkin", .5), at=GAL, s="Gallipoli", h=170, z=34, ruin=s("quake", 3.6)), I("quake", s("quake", 3.2), s("walkin", 0), at=GAL),
@@ -99,11 +99,11 @@ ITEMS = [
  I("arrow", s("nicopolis", .3), s("nicopolis", 4.8), p=[(20.9, 45.4), (22.6, 44.6), (24.2, 43.95)], d=1.8, c=(0x9F, 0xC0, 0xD8)), I("troop", s("nicopolis", .3), s("nicopolis", 5.2), img="knight_blue", p=[(21.4, 45.2), (22.8, 44.7), (24.1, 44.1)], n=6, h=112, d=2.2, gx=.7), I("troop", s("nicopolis", .8), s("nicopolis", 5.2), img="rider", p=[(27.2, 42.6), (26.4, 43.2), (25.9, 43.42)], n=6, h=112, d=1.7, gx=.7),
  I("battle", s("nicopolis", 2.4), s("nicopolis", 5.2), at=(24.95, 43.68), s="Nicopolis"), I("land", s("nicopolis", .8), s("nicopolis", 4.8), at=(22.6, 45.45), s="CRUSADERS", z=32, sp=2),
  I("town", s("nicopolis", 5.4), s("nothing", 1.4), at=(28.93, 41.05), s="Constantinople", h=190, z=36),
- *[I("troop", s("nicopolis", 5.7 + .15 * j), s("nothing", 1.2), img="rider", p=p, n=4, cols=2, h=116, d=1.6) for j, p in enumerate(([(27.3, 41.55), (28.15, 41.32)], [(30.7, 40.6), (29.8, 41.02)], [(30.2, 41.25), (29.65, 41.35)]))],
- I("land", s("nothing", 1.8), s("timur", .8), at=(31.6, 39.3), s="OTTOMAN SULTANATE", z=36, sp=3), I("face", s("nothing", 1.6), e("name", .7), img="bayezid", s="Bayezid", p=[(28.6, 40.25)], w=112),
+ *[I("troop", s("nicopolis", 5.7 + .15 * j), s("nothing", 1.2), img="rider", p=p, n=4, cols=2, h=116, d=1.6) for j, p in enumerate(([(27.3, 41.55), (28.15, 41.32)], [(30.8, 40.7), (29.85, 40.98)]))],
+ I("land", s("nothing", 1.8), s("timur", .8), at=(31.6, 39.3), s="OTTOMAN SULTANATE", z=36, sp=3), I("face", s("nothing", 1.6), e("name", .7), img="bayezid", s="Bayezid", p=[(25.7, 42.1)], w=112),
  # --- Timur
- I("land", s("timur", 1.6), s("name", -.4), at=(53.5, 33.6), s="TIMURID EMPIRE", z=46), I("arrow", s("timur", 2.6), e("name", .9), p=[(50.0, 36.6), (43.5, 40.4), (38.4, 40.3), (34.4, 39.95)], d=4.2, w=20),
- I("troop", s("timur", 1.4), e("name", .9), img="rider_blue", p=[(56, 36.6), (47.0, 38.6), (39.6, 39.9)], n=12, cols=4, h=96, d=5.6),
+ I("land", s("timur", 1.6), s("name", -.4), at=(55.5, 31.2), s="TIMURID EMPIRE", z=46), I("arrow", s("timur", 2.6), e("name", .9), p=[(49.0, 35.2), (44.0, 38.0), (39.0, 40.2), (34.4, 39.95)], d=4.2, w=20),
+ I("troop", s("timur", 1.4), e("name", .9), img="rider_blue", p=[(57.5, 34.4), (47.5, 35.2), (39.8, 39.5)], n=12, cols=4, h=96, d=5.6),
  I("card", s("name", -.5), e("name", 1.0), img="timur", s="Timur", sub="lord of Samarkand", side=1, c=BLU),
  I("year", s("extent", .2), e("question", .1), ev=YEARS), I("year", s("pieces", .1), END, ev=YEARS),
  I("title", e("name", .9), END + 5, s="Ankara, 1402", sub="next: the sultan who lost everything", z=110),

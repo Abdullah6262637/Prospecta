@@ -233,6 +233,7 @@ class Film:
         if i.get("s"):
             z = i.get("z", 27); tw = s.font("alegreya-sans-800-normal", z).measureText(i["s"]) / 2 + z * .8
             if i.get("side") == "r": s.tag(cv, i["s"], x + h * .5 + tw, y + h * .1, z, a)
+            elif i.get("side") == "l": s.tag(cv, i["s"], x - h * .5 - tw, y + h * .1, z, a)
             else: s.tag(cv, i["s"], x, y + h * .4 + 26, z, a)
     def niche(s, x, y, w, h):      # sivri kemerli niş (alt orta nokta x, y)
         l, r, t = x - w / 2, x + w / 2, y - h; return svgpath(f"M{l:.1f} {y:.1f}V{t+h*.42:.1f}C{l:.1f} {t+h*.2:.1f} {x-w*.2:.1f} {t+h*.14:.1f} {x:.1f} {t:.1f}C{x+w*.2:.1f} {t+h*.14:.1f} {r:.1f} {t+h*.2:.1f} {r:.1f} {t+h*.42:.1f}V{y:.1f}Z")
