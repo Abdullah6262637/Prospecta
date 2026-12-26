@@ -113,6 +113,6 @@ ITEMS = [
  I("plate", s("rulers", .1), e("rulers", .75), img="real_bursa", s="Bursa, c. 1890", a_=(.45, .42, .92), b_=(.58, .46, .74)),
  I("plate", s("adrianople", 1.7), s("adrianople", 3.7), img="real_army", s="An Ottoman army enters a city, 16th century", a_=(.5, .55, 1.0), b_=(.48, .40, .82)),
  I("plate", e("nicopolis", -.5), s("nothing", 1.7), img="real_bosphorus", s="The Bosphorus, c. 1890", a_=(.42, .52, .78), b_=(.52, .50, .92)),
- I("plate", s("name", -.55), e("name", 1.35), img="real_timur", s="Timur, painted in 1436", a_=(.5, .40, 1.0), b_=(.56, .30, .62), fo=.5),
+ I("plate", s("name", -.55), e("name", 1.42), img="real_timur", s="Timur, painted in 1436", a_=(.5, .40, 1.0), b_=(.56, .30, .62), fo=.01),
  I("ending", e("name", 1.0), END + 5, s="ANKARA 1402"),
 ]

@@ -442,6 +442,7 @@ if __name__ == "__main__":
         for x in sys.argv[4:]: cv2.imwrite(f"{sys.argv[2]}/st_{float(x):06.1f}.jpg", cv2.cvtColor(f.frame(float(x)), cv2.COLOR_RGBA2BGR), [1, 90])
     else:
         i, n = int(sys.argv[4]), int(sys.argv[5]); N = int(f.end * FPS); a, b = N * i // n, N * (i + 1) // n
+        if mode == "range": a, b, i = i, n, int(sys.argv[6])      # range ilk son parça_no: yalnızca bir aralığı yeniden işler
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-threads", "1", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", f"{sys.argv[2]}/part{i:02d}.mp4"], stdin=subprocess.PIPE)
         for q in range(a, b): p.stdin.write(f.frame(q / FPS).tobytes())
         p.stdin.close(); sys.exit(p.wait())
