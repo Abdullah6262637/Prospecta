@@ -8,7 +8,7 @@
 - Kosova: 15 Haziran (Jülyen). Asker sayıları modern tahmin aralığıdır, videoda gerçek sayının bilinmediği söylenir.
 - Kosova'nın seyri (Sırp süvarisinin Osmanlı kanadını sarsması, Bayezid'in karşı saldırısı) kaynaklarda kesin değildir; videoda "by most accounts" denir. Murad'ın ölüm biçimi anlatılmaz.
 - Portreler hayalidir, gerçek görünüşleri bilinmez.
-- Gerçek görseller olayların çağdaşı değildir; ekrandaki yazıda tarihleri verilir. Boğaz fotoğrafında öndeki Rumeli Hisarı 1452 yapımıdır, bu yüzden yalnızca "The Bosphorus" yazar.
+- Minyatürler olayların çağdaşı değildir (1436, c. 1596, 16. yy sonu); ekranda yazı yoktur, bilgileri aşağıdadır. 19. yy fotoğrafları kullanılmaz.
 - Haritadaki şehir ve bölge adları o dönemin İngilizce tarih yazımındaki biçimleridir; konumlar yaklaşıktır.
 - 1683 haritası doğrudan yönetilen ve bağlı toprakları birlikte gösterir. Sınırlar genelleştirilmiştir.
 
@@ -23,6 +23,5 @@ Başvurular: Wikipedia (Osman I, Bapheus, Siege of Bursa, Siege of Nicaea, Siege
   - "The siege of Arbela in the era of Hulagu Khan", Chingiz-nama, c. 1596. Cleveland Museum of Art, 1947.502
   - "Timur before Battle", Zafarnama, 1436. The Metropolitan Museum of Art, 55.121.16
   - "Ottoman Army Entering a City", Divan of Mahmud 'Abd al-Baqi, late 16th century. The Metropolitan Museum of Art (object 450587)
-  - Photochroms of Bursa, the walls near Yedikule and the Bosphorus, c. 1890-1900. Library of Congress, ppmsc.06054, 06077, 06080
 - Sword sounds: StarNinjas, OpenGameArt (CC0)
-- Fonts: Alegreya, Cinzel (SIL OFL). Voice: Kokoro-82M (Apache 2.0). Music: original.
+- Fonts: IM Fell, Almendra, Grenze Gotisch (SIL OFL). Voice: Kokoro-82M (Apache 2.0). Music: original.

@@ -3,9 +3,15 @@ render.py <bölüm klasörü> <iş klasörü> still t1 t2 ...  |  part i n   |  
 import os, sys, json, runpy, math, functools, subprocess, numpy as np, cv2, skia
 sys.path.insert(0, os.path.dirname(__file__))
 from build_base import merc, X0, X1, Y0, Y1, CX0, CY0, CX1, CY1
+from parchment import Parchment, Names, SEA, NEUTRAL, WAVE
 cv2.setNumThreads(1)
 D = os.environ.get("MAPDATA", "data"); W, H, FPS = 1920, 1080, int(os.environ.get("FPS", 30)); K = 4
 INK, CREAM, GOLD = (0x14, 0x12, 0x10), (0xF3, 0xE8, 0xD0), (0xE2, 0xB1, 0x4E)
+
+MAPINK, PAPER = (0x34, 0x21, 0x10), (0xE6, 0xCF, 0x9E)
+FACE = {"alegreya-800-normal": "almendra-700-normal", "alegreya-sans-800-normal": "almendra-700-normal", "cinzel-700": "almendra-700-normal", "cinzel-600": "almendra-700-normal", "alegreya-500-italic": "im-fell-dw-pica-400-normal", "alegreya-sans-500-normal": "im-fell-dw-pica-400-normal",
+ "alegreya-sans-700-normal": "im-fell-dw-pica-sc-400-normal", "alegreya-sans-sc-800-normal": "im-fell-double-pica-sc-400-normal", "sea": "grenze-gotisch-700-normal", "state": "im-fell-double-pica-sc-400-normal"}      # rol -> bizim yazı ailesi
+def mixc(a, b, u): return tuple(int(x + (y - x) * u) for x, y in zip(a, b))
 
 def ease(x): x = min(1., max(0., x)); return x * x * x * (x * (6 * x - 15) + 10)
 def out(x): x = min(1., max(0., x)); return 1 - (1 - x) ** 3
@@ -42,8 +48,10 @@ class Film:
         s.icons = json.load(open(f"{work}/gi/package/icons.json"))["icons"]
         m = runpy.run_path(f"{ep}/scenes.py", init_globals={"T": s.T, "ease": ease, "out": out, "env": env, "CREAM": CREAM, "GOLD": GOLD, "INK": INK}); s.m = m
         s.cam = m["CAMERA"]; s.tr = m["TRACK_EVENTS"]; s.items = m["ITEMS"]; s.end = m["END"]; s.col = m["COLORS"]
-        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)); s.vig = (1 - .42 * np.clip((r - .45) / .95, 0, 1) ** 1.6)[..., None]
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)); s.vig = (1 - .30 * np.clip((r - .45) / .95, 0, 1) ** 1.6)[..., None]
         g = np.random.default_rng(1).normal(0, 2.2, (H, W, 1)).astype(np.float32); s.grain = g
+        from places import NAMES, SPINES, SEAS
+        s.pa = Parchment(); s.nm = Names(s, {**NAMES, **m.get("NAMES", {})}, SPINES); s.seas = [dict(s.nm.add(n, pts, h), w=w) for n, pts, h, w in SEAS]; s.stage()
         s.plan()
     # ---- bağlam isimleri: çakışmayanlar önceden seçilir, sonra yumuşak girip çıkar
     def box(s, t, i):
@@ -55,26 +63,22 @@ class Film:
         if k == "town": x, y = s.pt(*i["at"]); h = i.get("h", 120); w = F("alegreya-sans-800-normal", i.get("z", 27), i["s"]) + 30; sd = i.get("side"); return [(x - h * .55 - (2 * w if sd == "l" else 0), y - h * .9, x + h * .55 + (2 * w if sd == "r" else 0), y + h * .4 + 50), (x - w, y, x + w, y + h * .4 + 50)] if sd not in ("l", "r") else [(x - h * .55 - (2 * w if sd == "l" else 0), y - h * .9, x + h * .55 + (2 * w if sd == "r" else 0), y + h * .45)]
         if k == "face": (x, y), _ = s.path(i["p"], ease((t - i["t0"] - i.get("w8", .6)) / i.get("d", 2.))); w = i.get("w", 104); return [(x - w * .7, y - w * 1.35, x + w * .7, y + 30)]
         if k == "card": x = W / 2 + i.get("side", 1) * (W / 2 - 325); return [(x - 270, 150, x + 270, 960)]
-        if k == "battle": x, y = s.pt(*i["at"]); y = max(i.get("top", 270), y - i.get("up", 215)); w = max(150, F("cinzel-700", 58, i["s"].upper()) * 1.25); return [(x - w, y - 200, x + w, y + 110)]
+        if k == "battle": x, y = s.pt(*i["at"]); y = max(i.get("top", 270), y - i.get("up", 215)); w = max(150, F("cinzel-700", 58, i["s"].upper()) * 1.25); return [(x - w, y - 250, x + w, y + 110)]
         if k == "quake": x, y = s.pt(*i["at"]); return [(x - 130, y - 130, x + 130, y + 130)]
         if k == "arrow":
             P = np.array([s.pt(*q) for q in i["p"]]); n = len(P) - 1; return [(q[0] - 22, q[1] - 22, q[0] + 22, q[1] + 22) for q in (sum(math.comb(n, j) * (1 - v) ** (n - j) * v ** j * P[j] for j in range(n + 1)) for v in np.linspace(0, 1, 9))]
         return []
     def full(s, t, m=0.): return any(i["k"] in ("scene", "field", "plate", "epic") and i["t0"] + i.get("fi", .6) + m <= t <= i["t1"] - i.get("fo", .6) - m for i in s.items)
     def plan(s):
-        from places import PLACES, STATES
+        from places import PLACES
         L = [dict(s=n, k=k, at=(x, y), p=p, w=w) for n, k, x, y, p, w in PLACES]
-        for nm, v in STATES.items():
-            ev = s.tr.get(nm)
-            for at in v[1:]:
-                if ev: L.append(dict(s=v[0], k="state", at=at, p=8, w=34, a=ev[0][0] + ev[0][2] if nm != "ottoman" else s.m["OTT0"], b=next((e[0] - .3 for e in ev if e[1] is None), 1e9), tr=nm))
-        st = {"city": ("alegreya-sans-700-normal", 25, 0), "region": ("alegreya-500-italic", 32, 3), "sea": ("alegreya-500-italic", 34, 4), "state": ("alegreya-sans-sc-800-normal", 34, 4)}
+        st = {"city": ("im-fell-dw-pica-400-normal", 31, 0), "region": ("im-fell-dw-pica-400-normal", 32, 5)}
         for q in L: q["f"], q["z"], q["sp"] = st[q["k"]]; ft = s.font(q["f"], q["z"]); q["tw"] = sum(ft.measureText(c) + q["sp"] for c in q["s"]); q["on"] = []
         s.dt = .1; N = int(s.end / s.dt) + 2; prev = set(); hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
         for n in range(N):
             t = n * s.dt; now = set()
             if not s.full(t, .2):
-                s.homo(t); w = s.view(t)[2]; act = [i for i in s.items if i["t0"] - .5 <= t < i["t1"]]; B = [b for i in act if i["k"] not in ("year", "scene", "field", "plate", "epic") for b in s.box(max(t, i["t0"]), i)] + [(0, H - 210, 440, H)]; used = {i["s"].lower() for i in act if "s" in i and i["k"] in ("land", "town", "city")}
+                s.homo(t); w = s.view(t)[2]; act = [i for i in s.items if i["t0"] - .5 <= t < i["t1"]]; B = [b for i in act if i["k"] not in ("year", "scene", "field", "plate", "epic") for b in s.box(max(t, i["t0"]), i)] + [(0, H - 210, 440, H)] + s.lbox(t); used = {i["s"].lower() for i in act if "s" in i and i["k"] in ("land", "town", "city")}
                 for j in sorted(range(len(L)), key=lambda j: -(L[j]["p"] + (20 if j in prev else 0))):
                     q = L[j]
                     if w > q["w"] or q["s"].lower() in used or not q.get("a", 0) <= t <= q.get("b", 1e9): continue
@@ -83,14 +87,6 @@ class Film:
                     if q["k"] == "city": b = (x - 10, y - h * .7, x + 16 + q["tw"], y + h * .7)
                     else: b = (x - q["tw"] / 2 - 8, y - h * .7, x + q["tw"] / 2 + 8, y + h * .6)
                     if b[0] < 30 or b[2] > W - 30 or b[1] < 24 or b[3] > H - 24 or any(hit(b, o) for o in B): continue
-                    if q["k"] == "state":
-                        nm = q["tr"]; cur = [e for e in s.tr[nm] if e[0] <= t]
-                        if not cur or cur[-1][1] is None: continue
-                        d = s.b.sdf[s.b.ix[f"{nm}/{cur[-1][1]}"]]; mx, my = merc(*q["at"], 256); v = d[min(d.shape[0] - 1, max(0, int((my - Y0 * 256) / K))), min(d.shape[1] - 1, max(0, int((mx - X0 * 256) / K)))]
-                        if v > -32: continue                       # ad, kendi toprağının dışına taşmasın
-                        if nm != "ottoman":                        # Osmanlı toprağının üstüne düşen ad gizlenir
-                            oc = [e for e in s.tr["ottoman"] if e[0] <= t][-1][1]; od = s.b.sdf[s.b.ix[f"ottoman/{oc}"]]; dl = q["tw"] / 2 / W * w
-                            if min(od[min(od.shape[0] - 1, max(0, int((merc(q["at"][0] + e, q["at"][1], 256)[1] - Y0 * 256) / K))), min(od.shape[1] - 1, max(0, int((merc(q["at"][0] + e, q["at"][1], 256)[0] - X0 * 256) / K)))] for e in (-dl, -dl / 2, 0, dl / 2, dl)) < 0: continue
                     B.append((b[0] - 10, b[1] - 5, b[2] + 10, b[3] + 5)); now.add(j); used.add(q["s"].lower())
             for j in now: L[j]["on"].append(n)
             prev = now
@@ -101,13 +97,75 @@ class Film:
                 if b - a < 16: v[a:b] = 0
                 else: v[a:a + 4] = (.2, .45, .7, .9); v[b - 4:b] = (.9, .7, .45, .2)
             if v.any(): q["v"] = v; s.lab.append(q)
+    def seen(s, l, f, B):          # adın harflerinden kaçı kadrajda ve açıkta
+        G = [g for g in s.nm.place(l, f, 1. if f == "sea" else 1.25) if g[0] != " "]; z = np.median([g[4] for g in G]); ok = [z * .3 + 40 < x < W - 40 - z * .3 and z * .3 + 36 < y < H - 36 - z * .3 and not any(b[0] < x + z * .3 and x - z * .3 < b[2] and b[1] < y + z * .3 and y - z * .3 < b[3] for b in B) for _, x, y, _, z in G]
+        c = np.mean([math.cos(g[3]) for g in G]); return sum(ok) / len(ok), z * (.45 + .55 * max(0, c)) if f == "state" else z
+    def stage(s):                  # her çekimde ülke ve deniz adını görünen parçaya oturt
+        from parchment import fit
+        import pickle, hashlib
+        src = "".join(open(q).read() for q in (f"{s.ep}/scenes.py", f"{s.ep}/script.py", __file__, os.path.dirname(os.path.abspath(__file__)) + "/places.py", os.path.dirname(os.path.abspath(__file__)) + "/parchment.py")) + json.dumps(s.T); ck = f"{s.work}/stage_{hashlib.md5(src.encode()).hexdigest()[:10]}.pkl"
+        if os.path.exists(ck): s.show = pickle.load(open(ck, "rb")); return
+        s._stage(fit); tmp = f"{ck}.{os.getpid()}"; pickle.dump(s.show, open(tmp, "wb")); os.replace(tmp, ck)
+    def _stage(s, fit):
+        st = .5; T = np.arange(0, s.end, st); hot = ("card", "town", "battle", "face", "land", "versus"); s.show = []; gy, gx = np.mgrid[0:s.nm.shape[0], 0:s.nm.shape[1]]; C = np.stack([(gx + .5) * 16, (gy + .5) * 16, np.ones_like(gx)], -1).astype(np.float64)
+        def boxes(t): return [b for i in s.items if i["k"] in hot and i["k"] != "versus" and i["t0"] - .3 <= t < i["t1"] for b in s.box(max(t, i["t0"]), i)] + [b for i in s.items if i["k"] == "troop" and i["t0"] - .3 <= t < i["t1"] for b in s.box(i["t0"] + i.get("w8", 0) + i.get("d", 2.), i)] + [(0, H - 210, 440, H)]
+        info = {}; s.span = {}
+        for t in T: s.homo(t); s.span[t] = (s.src.min(0), s.src.max(0)); info[t] = (s.M.copy(), boxes(t), s.view(t)[2], s.full(t, .1))
+        def use(t): s.M = info[t][0]; return info[t][1]
+        def emit(l, f, a, b, n):
+            b = b - .35 if b < 1e8 else b
+            if b - a >= 1.5: s.show.append(dict(l=l, f=f, a=a, b=b, n=n))
+        for l0 in s.nm.L:
+            if not l0["s"].strip(): continue
+            cur, a0 = None, 0; te = min(l0["b"], s.end)
+            for t in [t for t in T if l0["a"] <= t < te]:
+                if info[t][3]: continue
+                B = use(t)
+                if cur: q, z = s.seen(cur, "state", B); good = q > .93 and 15 < z < 210
+                if cur and good and (cur is l0 or t - a0 < 2.5 or z > 95 or round(t / st) % 2): continue
+                new, z0 = None, z if cur and good else 0
+                q, z = s.seen(l0, "state", B)
+                if q > .95 and 20 < z < 170: new = l0
+                else:
+                    x0, y0 = np.maximum(0, s.span[t][0] / 16 - 1).astype(int); x1, y1 = (s.span[t][1] / 16 + 2).astype(int); full = l0["m"][y0:y1, x0:x1]; m = full.copy(); first = 0; CC = C[y0:y1, x0:x1]
+                    for tt in t + np.arange(0, 4.1, .5):
+                        if tt not in info or info[tt][3] or tt > te: break
+                        M, B2 = info[tt][:2]; p = CC @ M.T; w = np.where(p[..., 2] > 0, p[..., 2], 1e-9); x, y = p[..., 0] / w, p[..., 1] / w; n = m & (x > 70) & (x < W - 70) & (y > 66) & (y < H - 66)
+                        for b in B2: n &= ~((x > b[0]) & (x < b[2]) & (y > b[1]) & (y < b[3]))
+                        if tt == t: first = n.sum()
+                        elif n.sum() < .55 * first: break              # kamera kaçıyorsa daha ileriye bakma
+                        m = n
+                    f = fit(m, len(l0["s"]), 16) if m.sum() > 60 else None
+                    if f is not None:
+                        l = dict(s=l0["s"], n=l0["n"], P=f[0] + np.array([x0, y0]) * 16, h=f[1]); use(t); q, z = s.seen(l, "state", B)
+                        if q > .93 and z > 22: new = l
+                if z0 and (new is None or z < 1.3 * z0): continue       # yeni yer belirgin iyi değilse ad kıpırdamasın
+                if cur is not None: emit(cur, "state", a0, t, l0["n"])
+                cur, a0 = new, max(t, l0["a"])
+            if cur is not None: emit(cur, "state", a0, te if te < s.end else 1e9, l0["n"])
+        for nm in {l["s"] for l in s.seas}:
+            cur, a0 = None, 0
+            for t in T:
+                if info[t][3]: continue
+                B = use(t); w = info[t][2]; ok = lambda l, m: l["w"][0] * (1 - m) <= w <= l["w"][1] * (1 + m) and s.seen(l, "sea", B)[0] > .93 - m * 2
+                if cur and ok(cur, .08): continue
+                if cur: emit(cur, "sea", a0, t, "sea")
+                cur = next((l for l in s.seas if l["s"] == nm and ok(l, 0)), None); a0 = t
+            if cur: emit(cur, "sea", a0, 1e9, "sea")
+    def lbox(s, t):                # ülke ve deniz adlarının harf kutuları (küçük adlar bunlara binmesin)
+        return [(x - z * .36, y - z * .36, x + z * .36, y + z * .36) for q in s.show if q["a"] <= t <= q["b"] for c, x, y, an, z in s.nm.place(q["l"], q["f"], 1. if q["f"] == "sea" else 1.25) if c != " "]
     def names(s, cv, t):
+        for q in s.show:
+            a = ease((t - q["a"]) / .55) * (1 - ease((t - q["b"] + .1) / .45)) if t >= q["a"] else 0
+            if a < .02: continue
+            if q["f"] == "sea": s.nm.draw(cv, s.nm.place(q["l"], "sea", 1.), "sea", (118, 80, 36), a * .85, .0, (203, 168, 110, 255))
+            else: s.nm.draw(cv, s.nm.place(q["l"], "state"), "state", MAPINK, a * (.88 if q["n"] == "ottoman" else .76), .045)
         for q in s.lab:
             a = float(np.interp(t / s.dt, np.arange(len(q["v"])), q["v"]))
             if a < .02: continue
-            x, y = s.pt(*q["at"]); k = q["k"]; ft = s.font(q["f"], q["z"]); c = {"sea": (0x8F, 0xB4, 0xC4), "region": (0xEC, 0xDD, 0xBC)}.get(k, CREAM); a *= {"sea": .72, "region": .72, "city": .95, "state": .95}[k]
-            D = skia.Paint(AntiAlias=True, Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=5, StrokeJoin=skia.Paint.kRound_Join, Color=skia.ColorSetARGB(int((60 if k == "sea" else 130) * a), 10, 10, 12)); P = skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *c))
-            if k == "city": cv.drawCircle(x, y, 6, D); cv.drawCircle(x, y, 4.2, P); cv.drawString(q["s"], x + 14, y + 8, ft, D); cv.drawString(q["s"], x + 14, y + 8, ft, P); continue
+            x, y = s.pt(*q["at"]); k = q["k"]; ft = s.font(q["f"], q["z"]); a *= {"region": .72, "city": .95}[k]
+            D = skia.Paint(AntiAlias=True, Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=6, StrokeJoin=skia.Paint.kRound_Join, Color=skia.ColorSetARGB(int((40 if k == "region" else 120) * a), *PAPER), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 2.2)); P = skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *MAPINK), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=.5)
+            if k == "city": cv.drawCircle(x, y, 6.2, P); cv.drawCircle(x, y, 3.6, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *PAPER))); cv.drawString(q["s"], x + 13, y + 10, ft, D); cv.drawString(q["s"], x + 13, y + 10, ft, P); continue
             for pn in (D, P):
                 xx = x - q["tw"] / 2
                 for ch in q["s"]: cv.drawString(ch, xx, y + q["z"] * .3, ft, pn); xx += ft.measureText(ch) + q["sp"]
@@ -143,12 +201,9 @@ class Film:
         im = cv2.warpPerspective(np.asarray(src[y0:y1, x0:x1]), s.M @ A @ C, (W, H), flags=cv2.INTER_LINEAR if inv * f > .8 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         sh, land, riv, sea = im[..., 0:1] / 128, im[..., 1:2] / 255, im[..., 2:3] / 255, im[..., 3:4]
         land = np.clip((land - .5) * 1.6 + .5, 0, 1)
-        sh = np.clip(1 + (sh - 1) * 1.45, .18, 1.75)
-        L = np.array(s.m.get("LAND", (0x8C, 0x82, 0x72)), np.float32) * .78
-        lc = L * sh
-        deep, near = np.float32([10, 22, 32]), np.float32([24, 52, 66]); q = sea / inv
-        sc = near + (deep - near) * np.clip(q / 95, 0, 1) ** .7
-        for r0, amp in ((9, 20), (20, 12), (33, 7)): sc = sc + amp * np.exp(-((q - r0) / 1.15) ** 2) * (1 if inv < 9 else .4)      # gravür su çizgileri
+        sh = np.clip(1 + (sh - 1) * .58, .55, 1.12); pap, wav = s.pa.tex(s.M, inv, W, H); s.pap = pap
+        lc = NEUTRAL * sh; q = sea / inv; th = min(66, 215 / inv)
+        sc = SEA + (WAVE - SEA) * (wav * np.clip((q - th) / 14, 0, 1) * .50); sc = sc * (1 - .10 * np.exp(-q / 9.))
         return lc, sc, land, riv, sh, inv
     def sd(s, name, inv):
         a = s.b.sdf[s.b.ix[name]]; sx, sy = s.src[:, 0] / K, s.src[:, 1] / K
@@ -172,38 +227,44 @@ class Film:
             if d is None: continue
             al = np.clip(.5 - d, 0, 1); vis = al.max()
             if vis <= 0: continue
-            c = np.float32(s.col[name]); body = c * np.clip(.30 + .70 * sh, .1, 1.6)
+            c = np.float32(s.col[name]); c = c * .80 + c.mean() * .08 + np.float32([190, 156, 100]) * .12; body = c * np.clip(.12 + .88 * sh, .1, 1.4)
             if new is not None: body = body + (np.float32([255, 214, 140]) - body) * (new * .55 * (1 - ease(u)) * (1 if u > 0 else 0))[..., None]
-            edge = np.exp(-np.clip(-d, 0, 60) / 7.)[..., None] * .38                       # sınır boyunca içe koyulaşma
+            edge = np.exp(-np.clip(-d, 0, 60) / 8.)[..., None] * .26                       # sınır boyunca içe koyulaşma
             body = body * (1 - edge); op = s.m.get("OPACITY", {}).get(name, .86) * fade
             m = (al * op)[..., None]; lc = lc * (1 - m) + body * m
-            w = 1.5 if name == "ottoman" else 1.05
-            ln = (np.exp(-(d / w) ** 2) * fade * (.95 if name == "ottoman" else .55))[..., None]; line = line * (1 - al[..., None] * fade) + ln
-        return lc * (1 - line) + np.float32([246, 228, 190]) * line
+            w = 2.0 if name == "ottoman" else 1.15
+            ln = (np.exp(-(d / w) ** 2) * fade * (.92 if name == "ottoman" else .62))[..., None]; line = line * (1 - al[..., None] * fade) + ln
+        return lc * (1 - line) + np.float32([74, 46, 22]) * line
     def frame(s, t):
         if s.full(t): return s.top(np.dstack([np.zeros((H, W, 3), np.uint8), np.full((H, W), 255, np.uint8)]).copy(), t, False)
         lc, sc, land, riv, sh, inv = s.ground(t); lc = s.territories(t, lc, land, sh, inv)
-        lc = lc * (1 - riv * .5) + np.float32([26, 50, 62]) * riv * .5
-        im = sc * (1 - land) + lc * land
-        coast = np.clip(1 - np.abs(land - .5) * 2, 0, 1); im = im * (1 - coast * .45) + np.float32([232, 214, 178]) * coast * .45 * .8
-        im = im * s.vig + np.roll(s.grain, (int(t * FPS) * 97 % H, int(t * FPS) * 61 % W), (0, 1))
-        f = s.m.get("DIM", lambda t: 0)(t); im = im * (1 - f)
+        lc = lc * (1 - riv * .55) + np.float32([104, 74, 42]) * riv * .55
+        b = cv2.GaussianBlur(land, (0, 0), 1.7)[..., None]; coast = np.clip(1 - np.abs(b - .5) * 2.3, 0, 1); wide = cv2.GaussianBlur(land, (0, 0), 7)[..., None]
+        lc = lc * (1 - np.clip(1 - wide, 0, .5) * .42); im = (sc * (1 - land) + lc * land) * s.pap; im = im * (1 - coast * .82) + np.float32([84, 54, 26]) * coast * .82
+        im = im * s.vig + .6 * np.roll(s.grain, (int(t * FPS) * 97 % H, int(t * FPS) * 61 % W), (0, 1))
         rgba = np.empty((H, W, 4), np.uint8); rgba[..., :3] = np.clip(im, 0, 255); rgba[..., 3] = 255; return s.top(rgba, t, True)
     def top(s, rgba, t, mp):
         sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(W, H, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType), rgba); cv = sf.getCanvas()
-        if mp: s.names(cv, t)
+        s.cov = max([ease((t - i["t0"]) / i.get("fi", .6)) * (1 - ease((t - i["t1"] + i.get("fo", .6)) / i.get("fo", .6))) for i in s.items if i["k"] in ("scene", "field", "plate", "epic") and i["t0"] <= t < i["t1"]] + [0.]) if mp else 1.
+        if mp: s.pa.dashes(cv, s.M, s.ppx, s.src); s.names(cv, t); s.border(cv)
         for it in s.items:
             if it["t0"] <= t < it["t1"] and (mp or it["k"] in ("scene", "field", "plate", "epic", "versus", "clash", "year", "ending", "card", "picture")): getattr(s, "d_" + it["k"])(cv, t, it)
         k = s.m["CURTAIN"](t)
         if k > 0: cv.drawColor(skia.ColorSetARGB(int(255 * k), 8, 8, 9))
         cv.flush() if hasattr(cv, "flush") else None
         return rgba
+    def border(s, cv):             # çift altın çizgi, köşeler içe oyuk
+        for m, w, r0 in ((17, 7, 30), (33, 3, 26)):
+            l, t, r, b = m, m, W - m, H - m; q = r0; d = f"M{l+q} {t}H{r-q}A{q} {q} 0 0 0 {r} {t+q}V{b-q}A{q} {q} 0 0 0 {r-q} {b}H{l+q}A{q} {q} 0 0 0 {l} {b-q}V{t+q}A{q} {q} 0 0 0 {l+q} {t}Z"
+            for c, k, o in (((60, 36, 14), w + 2.5, 1.5), ((206, 146, 58), w, 0)): cv.save(); cv.translate(o, o); cv.drawPath(svgpath(d), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=k, Color=skia.ColorSetARGB(120 if o else 255, *c))); cv.restore()
     # ---- çizim
     def font(s, f, z):
+        f = FACE.get(f, f)
         if (f, z) not in s.fonts:
             tf = s.fonts.setdefault(f, skia.Typeface.MakeFromFile(f"{s.work}/fonts/{f}.ttf")); x = skia.Font(tf, z); x.setSubpixel(True); x.setEdging(skia.Font.Edging.kAntiAlias); s.fonts[(f, z)] = x
         return s.fonts[(f, z)]
-    def text(s, cv, str_, x, y, f, z, col=CREAM, a=1., sp=0., al=.5, halo=.75, hc=(12, 12, 14)):
+    def text(s, cv, str_, x, y, f, z, col=CREAM, a=1., sp=0., al=.5, halo=.75, hc=(12, 12, 14), mp=False):
+        if mp: col, hc, halo = mixc(MAPINK, col, s.cov), mixc(PAPER, hc, s.cov), halo + .1 * (1 - s.cov)
         ft = s.font(f, z); ws = [ft.measureText(c) + sp for c in str_]; w = (sum(ws) - sp) if sp else ft.measureText(str_); x -= w * al
         def go(p):
             if not sp: cv.drawString(str_, x, y, ft, p); return
@@ -220,13 +281,13 @@ class Film:
         cv.restore()
     def d_land(s, cv, t, i):       # ülke adı
         a = env(t, i["t0"], i["t1"], .7, .5); x, y = s.pt(*i["at"]); z = i.get("z", 34)
-        s.text(cv, i["s"], x, y + z * .3, "alegreya-sans-sc-800-normal", z, i.get("c", CREAM), a, sp=i.get("sp", z * .12) * (1 + .25 * (1 - out((t - i["t0"]) / 1.2))), halo=.55)
+        s.text(cv, i["s"], x, y + z * .3, "alegreya-800-normal", z * 1.2, CREAM, a * .9, sp=i.get("sp", z * .12) * (1 + .25 * (1 - out((t - i["t0"]) / 1.2))), halo=.55, mp=True)
     def d_city(s, cv, t, i):
         a = env(t, i["t0"], i["t1"], .4, .4); x, y = s.pt(*i["at"]); r = 6.5; p = skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *INK))
-        cv.save(); cv.translate(x, y); cv.rotate(45); cv.drawRect(skia.Rect(-r, -r, r, r), p); p.setColor(skia.ColorSetARGB(int(255 * a), *(GOLD if i.get("hot") else CREAM))); q = r - 2.4; cv.drawRect(skia.Rect(-q, -q, q, q), p); cv.restore()
+        cv.save(); cv.translate(x, y); cv.rotate(45); cv.drawRect(skia.Rect(-r, -r, r, r), p); p.setColor(skia.ColorSetARGB(int(255 * a), *(GOLD if i.get("hot") else PAPER))); q = r - 2.4; cv.drawRect(skia.Rect(-q, -q, q, q), p); cv.restore()
         u = (t - i["t0"]) / 1.3
-        if i.get("hot") and 0 < u < 1: cv.drawPath(s.diamond(x, y, 10 + 60 * out(u)), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=3 * (1 - u) + .5, Color=skia.ColorSetARGB(int(255 * (1 - u)), *GOLD)))
-        dx, dy, al = {"r": (16, 9, 0), "l": (-16, 9, 1), "t": (0, -18, .5), "b": (0, 38, .5)}[i.get("side", "r")]; s.text(cv, i["s"], x + dx, y + dy, "alegreya-sans-700-normal", i.get("z", 30), CREAM, a, al=al)
+        if i.get("hot") and 0 < u < 1: cv.drawPath(s.diamond(x, y, 10 + 60 * out(u)), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=3 * (1 - u) + .5, Color=skia.ColorSetARGB(int(255 * (1 - u)), *MAPINK)))
+        dx, dy, al = {"r": (16, 9, 0), "l": (-16, 9, 1), "t": (0, -18, .5), "b": (0, 38, .5)}[i.get("side", "r")]; s.text(cv, i["s"], x + dx, y + dy, "alegreya-sans-700-normal", i.get("z", 30) + 4, CREAM, a, al=al, mp=True)
         if i.get("sub"): s.text(cv, i["sub"], x + dx, y + dy + 30, "alegreya-sans-500-normal", 25, GOLD, a, al=al)
     def diamond(s, x, y, r): b = skia.PathBuilder() if hasattr(skia, "PathBuilder") else skia.Path(); b.moveTo(x, y - r); b.lineTo(x + r, y); b.lineTo(x, y + r); b.lineTo(x - r, y); b.close(); return b.detach() if hasattr(b, "detach") else b
     def d_arrow(s, cv, t, i):      # yol boyunca uzayan, kuyruğu incelen ok
@@ -239,7 +300,7 @@ class Film:
         r = np.linspace(0, max(1, e - hl), 40); B = np.stack([np.interp(r, L, C[:, 0]), np.interp(r, L, C[:, 1])], 1); g = np.gradient(B, axis=0); g /= np.hypot(*g.T)[:, None] + 1e-6; N = np.stack([-g[:, 1], g[:, 0]], 1)
         th = (w * (.16 + .34 * (r / (r[-1] + 1e-6)) ** .8))[:, None]; tip = np.array([np.interp(e, L, C[:, 0]), np.interp(e, L, C[:, 1])]); h = B[-1]
         pts = np.concatenate([B + N * th, [h + N[-1] * w * 1.12, tip, h - N[-1] * w * 1.12], (B - N * th)[::-1]]); b = skia.Path.Polygon([skia.Point(*map(float, p)) for p in pts], True)
-        c = i.get("c", CREAM); cv.save(); cv.translate(3, 5); cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(130 * a), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 5))); cv.restore()
+        c = {CREAM: (0x4A, 0x20, 0x12), GOLD: (0x7A, 0x2E, 0x16)}.get(i.get("c", CREAM), i.get("c")); cv.save(); cv.translate(3, 5); cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(130 * a), 0, 0, 0), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 5))); cv.restore()
         cv.drawPath(b, skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a), *c)))
     def sword(s, cv, x, y, ang, L, at, kind, a):       # (x, y) namlunun 'at' oranındaki noktası; ang 0 = uç yukarı
         cv.save(); cv.translate(x, y); cv.rotate(ang); cv.scale(L / 300 * (-1 if kind == "rkilij" else 1), L / 300); cv.translate(0, 60 + 210 * at - 60); C = lambda r, g, b, q=1.: skia.Paint(AntiAlias=True, Color=skia.ColorSetARGB(int(255 * a * q), r, g, b)); kl = "kilij" in kind
@@ -264,7 +325,7 @@ class Film:
                 an, v, li = g.uniform(-3.0, .0) if g.random() < .8 else g.uniform(0, 3.1), g.uniform(.6, 2.2) * L, g.uniform(.25, .58)
                 if h < li: u = h / li; f = lambda e: (x + math.cos(an) * v * out(e) * .62, y + math.sin(an) * v * out(e) * .62 + 210 * (e * li) ** 2 * 1.6); p0, p1 = f(max(0, u - .13)), f(u); cv.drawLine(*p0, *p1, skia.Paint(AntiAlias=True, StrokeWidth=3.2 * (1 - u) + .6, StrokeCap=skia.Paint.kRound_Cap, Color=skia.ColorSetARGB(int(255 * (1 - u * .6)), 255, 226, 160)))
         if h > .05:
-            n = i["s"].upper(); fz = i.get("z", 58); u = out((h - .05) / .7); s.text(cv, n, x, y - L * .60 - 14 + 16 * (1 - u), "cinzel-700", fz, CREAM, u * (1 - z), sp=fz * (.06 + .16 * u), halo=.8)
+            n = i["s"].upper(); fz = i.get("z", 58); u = out((h - .05) / .7); s.text(cv, n, x, y - L * .60 - 14 + 16 * (1 - u), "cinzel-700", fz * 1.15, CREAM, u * (1 - z), sp=fz * (.04 + .10 * u), halo=.8, mp=True)
     def d_battle(s, cv, t, i): x, y = s.pt(*i["at"]); s.d_clash(cv, t, i, x, max(i.get("top", 270), y - i.get("up", 215)))
     def d_quake(s, cv, t, i):
         x, y = s.pt(*i["at"])
@@ -339,7 +400,7 @@ class Film:
     def d_card(s, cv, t, i):       # kenardan giren büyük portre
         o = ease((t - i["t1"] + .55) / .55); u = out((t - i["t0"]) / .8); a = min(1, u * 1.5) * (1 - o); sd = i.get("side", 1); w = i.get("w", 430); x = W / 2 + sd * (W / 2 - w * .5 - 110 + 260 * (1 - u) + 120 * o); y = 850 if sd > 0 else 770
         s.bust(cv, i["img"], x, y, w * (1 + .02 * (t - i["t0"])), i.get("c", (0x9A, 0x2A, 0x2C)), a, i.get("flip", False)); s.tag(cv, i["s"], x, y + 8, 54, a)
-        if i.get("sub"): s.text(cv, i["sub"], x, y + 84, "alegreya-500-italic", 38, CREAM, a)
+        if i.get("sub"): s.text(cv, i["sub"], x, y + 88, "alegreya-500-italic", 40, CREAM, a, mp=True)
     def d_scene(s, cv, t, i):      # tam ekran sahne: yavaş kamera, sürüklenen toz, sinema kararması
         a = ease((t - i["t0"]) / i.get("fi", .6)) * (1 - ease((t - i["t1"] + i.get("fo", .6)) / i.get("fo", .6))); u = (t - i["t0"]) / (i["t1"] - i["t0"]); z = i["z"][0] + (i["z"][1] - i["z"][0]) * u; fx, fy = i.get("at", (.5, .5)); c = s.__dict__.setdefault("_sc", {}); n = i["img"]
         if n not in c: c[n] = skia.Image.open(f"{s.ep}/art/{n}.jpg")
@@ -392,11 +453,11 @@ class Film:
         ev = [e for e in i["ev"] if e[0] <= t]
         if not ev: return
         a = env(t, i["t0"], i["t1"], .6, .5); e = ev[-1]; p = ev[-2][1] if len(ev) > 1 else e[1]; u = ease((t - e[0]) / e[2]); y = str(round(p + (e[1] - p) * u)); pre = "c. " if len(e) > 3 and u >= 1 else ""
-        g = skia.GradientShader.MakeLinear([skia.Point(0, H - 240), skia.Point(0, H)], [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(int(150 * a), 0, 0, 0)]); cv.drawRect(skia.Rect(0, H - 240, W, H), skia.Paint(Shader=g))
+        g = skia.GradientShader.MakeLinear([skia.Point(0, H - 240), skia.Point(0, H)], [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(int(150 * a * s.cov), 0, 0, 0)]); cv.drawRect(skia.Rect(0, H - 240, W, H), skia.Paint(Shader=g))
         x = 92
-        if pre: x += s.text(cv, "c.", x, H - 74, "alegreya-500-italic", 54, GOLD, a, al=0) + 12
-        ft = "alegreya-800-normal"; cw = max(s.font(ft, 104).measureText(c) for c in "0123456789")
-        for k, c in enumerate(y): s.text(cv, c, x + cw * (k + .5), H - 74, ft, 104, CREAM, a)
+        if pre: x += s.text(cv, "c.", x, H - 74, "alegreya-500-italic", 58, GOLD, a, al=0, mp=True) + 12
+        ft = "alegreya-800-normal"; cw = max(s.font(ft, 112).measureText(c) for c in "0123456789")
+        for k, c in enumerate(y): s.text(cv, c, x + cw * (k + .5), H - 74, ft, 112, CREAM, a, mp=True)
     def layers(s):                 # obanın manzarası: gök + dağların önü ayrı katman
         if hasattr(s, "_ly"): return s._ly
         im = cv2.cvtColor(cv2.imread(f"{s.ep}/art/camp.jpg"), cv2.COLOR_BGR2RGB); R = np.array([(0, 168), (170, 180), (225, 160), (310, 165), (345, 175), (480, 175), (510, 172), (570, 181), (600, 196), (616, 184), (690, 195), (725, 215), (800, 212), (890, 238), (960, 236), (1060, 222), (1130, 240), (1230, 249), (1275, 234), (1333, 240), (1349, 238), (1351, 219), (1363, 220), (1365, 236), (1389, 238), (1391, 226), (1401, 227), (1403, 236), (1430, 233), (1511, 230), (1521, 218), (1531, 229), (1547, 226), (1549, 215), (1579, 216), (1581, 226), (1635, 223), (1641, 236), (1696, 234), (1699, 254), (1760, 267), (1860, 259), (1920, 251)], np.float32)

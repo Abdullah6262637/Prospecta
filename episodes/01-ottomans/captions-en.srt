@@ -32,175 +32,175 @@ So how did one of the smallest players on
 this map end up owning it?
 
 8
-00:00:35,069 --> 00:00:38,397
+00:00:35,069 --> 00:00:38,533
 Around the year 1300, Anatolia is in
 pieces.
 
 9
-00:00:38,397 --> 00:00:40,665
+00:00:38,533 --> 00:00:40,894
 The Seljuk sultanate is dying.
 
 10
-00:00:40,665 --> 00:00:43,614
+00:00:40,894 --> 00:00:43,963
 The Mongols take tribute from the east.
 
 11
-00:00:43,614 --> 00:00:48,076
+00:00:46,263 --> 00:00:50,289
 And a dozen Turkish principalities fight
 over what is left.
 
 12
-00:00:48,426 --> 00:00:52,664
+00:00:50,639 --> 00:00:54,877
 The one led by Osman is not the richest,
 and not the strongest.
 
 13
-00:00:52,664 --> 00:00:54,548
+00:00:54,877 --> 00:00:56,761
 But it has the best address.
 
 14
-00:00:54,847 --> 00:01:00,311
+00:00:57,061 --> 00:01:02,524
 It sits right against Byzantium: an
 ancient empire with rich towns, and too
 few
 
 15
-00:01:00,311 --> 00:01:02,247
+00:01:02,524 --> 00:01:04,460
 soldiers left to guard them.
 
 16
-00:01:02,847 --> 00:01:06,928
+00:01:05,060 --> 00:01:09,142
 Around 1302, Osman beats a Byzantine force
 at Bapheus.
 
 17
-00:01:06,928 --> 00:01:08,742
+00:01:09,142 --> 00:01:10,955
 It is not a huge battle.
 
 18
-00:01:08,742 --> 00:01:13,957
+00:01:10,955 --> 00:01:16,170
 But news travels, and fighters looking for
 land begin riding his way.
 
 19
-00:01:14,557 --> 00:01:17,123
+00:01:16,770 --> 00:01:19,336
 His son, Orhan, takes the cities.
 
 20
-00:01:17,273 --> 00:01:19,589
+00:01:20,336 --> 00:01:22,652
 Bursa, in 1326.
 
 21
-00:01:19,889 --> 00:01:22,351
+00:01:22,952 --> 00:01:25,414
 Nicaea, in 1331.
 
 22
-00:01:22,651 --> 00:01:25,556
+00:01:25,714 --> 00:01:28,619
 Nicomedia, in 1337.
 
 23
-00:01:25,906 --> 00:01:28,283
+00:01:28,969 --> 00:01:31,346
 The raiders have become rulers.
 
 24
-00:01:29,183 --> 00:01:32,687
+00:01:32,246 --> 00:01:35,750
 Then, in March 1354, the ground itself
 moves.
 
 25
-00:01:32,687 --> 00:01:37,048
+00:01:35,750 --> 00:01:40,111
 An earthquake shatters Gallipoli, on the
 European shore.
 
 26
-00:01:37,348 --> 00:01:38,617
+00:01:41,511 --> 00:01:42,780
 The walls are down.
 
 27
-00:01:38,617 --> 00:01:39,685
+00:01:42,780 --> 00:01:43,848
 The people flee.
 
 28
-00:01:39,685 --> 00:01:43,224
+00:01:43,848 --> 00:01:47,387
 And the Ottomans simply cross the water,
 and move in.
 
 29
-00:01:43,574 --> 00:01:44,972
+00:01:47,737 --> 00:01:49,135
 They are in Europe now.
 
 30
-00:01:44,972 --> 00:01:46,674
+00:01:49,135 --> 00:01:50,837
 And they are not going back.
 
 31
-00:01:47,474 --> 00:01:50,263
+00:01:51,637 --> 00:01:54,805
 In the 1360s, Adrianople falls.
 
 32
-00:01:50,263 --> 00:01:55,662
+00:01:57,605 --> 00:02:02,575
 In 1371, the Serbian lords are crushed on
 the river Maritsa.
 
 33
-00:01:55,962 --> 00:02:00,611
+00:02:03,775 --> 00:02:08,424
 And in 1389, two armies meet on the field
 of Kosovo.
 
 34
-00:02:01,611 --> 00:02:04,037
+00:02:09,424 --> 00:02:11,850
 Nobody knows the real numbers.
 
 35
-00:02:04,537 --> 00:02:08,704
+00:02:12,350 --> 00:02:16,518
 By most accounts, the Serbian knights
 break one Ottoman wing.
 
 36
-00:02:08,704 --> 00:02:11,779
+00:02:16,518 --> 00:02:19,592
 Then Bayezid, the sultan's son, strikes
 back.
 
 37
-00:02:12,679 --> 00:02:15,040
+00:02:20,492 --> 00:02:22,853
 By evening, both rulers are dead.
 
 38
-00:02:16,440 --> 00:02:18,203
+00:02:25,053 --> 00:02:26,816
 Bayezid takes the throne.
 
 39
-00:02:18,203 --> 00:02:21,870
+00:02:26,816 --> 00:02:30,483
 He moves so fast that they call him the
 Thunderbolt.
 
 40
-00:02:21,870 --> 00:02:23,351
+00:02:30,483 --> 00:02:31,964
 He swallows Bulgaria.
 
 41
-00:02:23,351 --> 00:02:25,537
+00:02:31,964 --> 00:02:34,150
 He swallows his Turkish rivals.
 
 42
-00:02:25,837 --> 00:02:32,591
+00:02:34,450 --> 00:02:41,204
 In 1396, he destroys a whole crusade at
 Nicopolis, and tightens the noose around
 
 43
-00:02:32,591 --> 00:02:33,857
+00:02:41,204 --> 00:02:42,470
 Constantinople.
 
 44
-00:02:34,557 --> 00:02:39,011
+00:02:43,170 --> 00:02:47,624
 A hundred years after Osman, it seems that
 nothing can stop them.
 
 45
-00:02:40,111 --> 00:02:45,505
+00:02:48,724 --> 00:02:54,118
 And then, from the east, comes a man who
 has spent thirty years destroying empires.
 
 46
-00:02:46,105 --> 00:02:47,942
+00:02:54,718 --> 00:02:56,556
 His name is Timur.
