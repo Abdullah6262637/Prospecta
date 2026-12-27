@@ -165,8 +165,8 @@ def minaret(cv, x, y, h, w=2.6):
     P = [(x - w * 1.2, y - h), (x, y - h - w * 5.4), (x + w * 1.2, y - h)]; cv.drawPath(poly(P), fill((104, 116, 130))); cv.drawPath(poly(P), pen(.8, INK))
 def mosque(cv, x, y, k=1., n=4):
     """selatin camii: revaklı avlu, yarım kubbeler, büyük kubbe, minareler; k: yükselme 0..1"""
-    S, G = (232, 216, 182), (142, 150, 158); shadow(cv, frame(x + 8, y + 4, 92, 56, 0)[2], 30 * k)
-    cv.drawRect(skia.Rect(x - 74, y - 24, x + 56, y + 36), fill((224, 206, 164))); cv.drawRect(skia.Rect(x - 74, y - 24, x + 56, y + 36), pen(1, INK, 150))
+    S, G = (232, 216, 182), (142, 150, 158); k > .5 and shadow(cv, frame(x + 8, y + 4, 92, 56, 0)[2], 30 * k)
+    cv.drawRect(skia.Rect(x - 74, y - 24, x + 56, y + 36), fill((224, 206, 164), int(255 * min(1, k * 1.3)))); cv.drawRect(skia.Rect(x - 74, y - 24, x + 56, y + 36), pen(1, INK, int(150 * k)))
     cv.save(); cv.translate(x, y + 26); cv.scale(1, max(.02, k)); cv.translate(-x, -y - 26)
     if n > 2: minaret(cv, x - 66, y - 18, 52); minaret(cv, x - 27, y - 20, 70)
     block(cv, x - 47, y - 17, 42, 9, 0, 9, S, sh(S, 1.04), win=False); [dome(cv, x - 63 + q * 8, y - 27, 4, .8, G, False) for q in range(5)]

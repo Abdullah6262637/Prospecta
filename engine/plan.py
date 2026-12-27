@@ -131,7 +131,7 @@ def draw(s, cv, t, i):
             u = (t - E["drag"] - 1. - n * 1.02) / 5.2; e = min(1, max(0, u))
             if u <= 0: continue
             e = e * e * (3 - 2 * e) * .35 + e * .65; x, y = B(along(rd, e)); hz = .5
-            if e >= 1: q = ease((u - 1) / .5); ex, ey = X(28.9665 - .0034 * n + .0008, 41.0246 + .0029 * n - .0010 * (n % 2)); x, y = x + (ex - x) * q, y + (ey - y) * q
+            if e >= 1: q = ease((u - 1) / .5); ex, ey = X(28.9630 - .0030 * n + .0008, 41.0272 + .0030 * n - .0010 * (n % 2)); x, y = x + (ex - x) * q, y + (ey - y) * q
             P("galley_red", x, y + (math.sin(t * 2 + n) * 2 if u >= 1 else -abs(math.sin(t * 7 + n)) * 2), 78 * S, a=min(1, u * 9), rot=math.sin(t * 1.6 + n) * 2 if u >= 1 else 0)
     # hücum dalgaları
     for n, (im, t0, back) in enumerate((("spearman_brown", E["w1"], 1), ("rider", E["w2"], 1), ("archer_red", E["w3"], 0))):
