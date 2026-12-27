@@ -22,6 +22,10 @@ Başvurular: Wikipedia (Osman I, Bapheus, Siege of Bursa, Siege of Nicaea, Siege
 - Historical images (public domain / CC0):
   - "The siege of Arbela in the era of Hulagu Khan", Chingiz-nama, c. 1596. Cleveland Museum of Art, 1947.502
   - "Timur before Battle", Zafarnama, 1436. The Metropolitan Museum of Art, 55.121.16
+  - "Sultan Bayazid before Timur", Akbarnama, c. 1600. The Metropolitan Museum of Art, 35.64.4
+  - "Sailing Vessels: A Fleet of Galleys Escorted by a Caravel", 1561-65. Cleveland Museum of Art, 1980.107
+  - Paolo Veronese, "Portrait of Agostino Barbarigo", after c. 1571. Cleveland Museum of Art, 1928.16
+  - Tughra of Mehmed IV, 1648-87. Cleveland Museum of Art, 1944.525
   - "Ottoman Army Entering a City", Divan of Mahmud 'Abd al-Baqi, late 16th century. The Metropolitan Museum of Art (object 450587)
 - Sword sounds: StarNinjas, OpenGameArt (CC0)
 - Fonts: IM Fell, Almendra, Grenze Gotisch (SIL OFL). Voice: Kokoro-82M (Apache 2.0). Music: original.

@@ -45,7 +45,9 @@ class Parchment:
     def tex(s, M, inv, W, H):
         o = 0
         for k, a in s.lv(inv):
-            if a > .01: o = o + a * cv2.warpPerspective(s.t, M @ np.diag([2. ** k, 2. ** k, 1]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+            if a < .01: continue
+            c = np.linalg.inv(M) @ np.array([W / 2, H / 2, 1.]); n = np.floor(c[:2] / c[2] / 2. ** k / TS) * TS          # büyük koordinatta remap taşmasın
+            o = o + a * cv2.warpPerspective(s.t, M @ np.diag([2. ** k, 2. ** k, 1]) @ np.array([[1, 0, n[0]], [0, 1, n[1]], [0, 0, 1.]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
         return o[..., :1], o[..., 1:2]
     def dashes(s, cv, M, inv, src, a=1.):
         b0, b1 = src.min(0), src.max(0)

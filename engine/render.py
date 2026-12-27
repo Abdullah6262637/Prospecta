@@ -110,12 +110,13 @@ class Film:
         s._stage(fit); tmp = f"{ck}.{os.getpid()}"; pickle.dump(s.show, open(tmp, "wb")); os.replace(tmp, ck)
     def _stage(s, fit):
         st = .5; T = np.arange(0, s.end, st); hot = ("card", "town", "battle", "face", "land", "versus", "arrow"); s.show = []; gy, gx = np.mgrid[0:s.nm.shape[0], 0:s.nm.shape[1]]; C = np.stack([(gx + .5) * 16, (gy + .5) * 16, np.ones_like(gx)], -1).astype(np.float64)
-        def boxes(t): return [b for i in s.items if i["k"] in hot and i["k"] != "versus" and i["t0"] - .3 <= t < i["t1"] for b in s.box(max(t, i["t0"]), i)] + [b for i in s.items if i["k"] == "troop" and i["t0"] - .3 <= t < i["t1"] for b in s.box(i["t0"] + i.get("w8", 0) + i.get("d", 2.), i)] + [(0, H - 210, 440, H)]
+        def boxes(t): return [b for i in s.items if i["k"] in hot and i["k"] != "versus" and i["t0"] - .3 <= t < i["t1"] for b in s.box(max(t, i["t0"]), i)] + [b for i in s.items if i["k"] == "troop" and i["t0"] - .3 <= t < i["t1"] for b in s.box(i["t0"] + i.get("w8", 0) + i.get("d", 2.), i) + s.box(max(t, i["t0"] + .1), i)] + [(0, H - 210, 440, H)]
         info = {}; s.span = {}
         for t in T: s.homo(t); s.span[t] = (s.src.min(0), s.src.max(0)); info[t] = (s.M.copy(), boxes(t), s.view(t)[2], s.full(t, .1))
         def use(t): s.M = info[t][0]; return info[t][1]
         def emit(l, f, a, b, n):
             b = b - .35 if b < 1e8 else b
+            a += .35 if a > 0 else 0          # eskisi silinmeden yenisi yazılmasın
             if b - a >= 1.5: s.show.append(dict(l=l, f=f, a=a, b=b, n=n))
         for l0 in s.nm.L:
             if not l0["s"].strip(): continue
@@ -264,10 +265,10 @@ class Film:
             x, y = s.pt(lo, la); f = z * (1 + .16 * math.sin(t * 9 + n * 2) + .09 * math.sin(t * 23 + n)); cv.drawCircle(x, y, f, skia.Paint(AntiAlias=True, BlendMode=skia.BlendMode.kScreen, Shader=skia.GradientShader.MakeRadial(skia.Point(x, y), f, [skia.ColorSetARGB(int(255 * a), 255, 214, 130), skia.ColorSetARGB(int(150 * a), 236, 124, 40), skia.ColorSetARGB(0, 180, 60, 10)], [0, .25, 1])))
         s.border(cv)
     def d_row(s, cv, t, i):        # art arda gelen hükümdarlar
-        a = env(t, i["t0"], i["t1"], .5, .6); cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Color=skia.ColorSetARGB(int(150 * a), 26, 16, 8))); L = i["who"]; n = len(L); g = 1740 / n
+        a = env(t, i["t0"], i["t1"], .5, .6); cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Color=skia.ColorSetARGB(int(150 * a), 26, 16, 8))); L = i["who"]; n = 4; g = 410
         for k, (im, nm, c) in enumerate(L):
             q = t - i["t0"] - .35 - k * i.get("gap", .6)
-            if q > 0: u = out(q / .6); s.bust(cv, im, W / 2 + (k - (n - 1) / 2) * g, 640 + 50 * (1 - u) + (k % 2) * 96 - 48, g * .84, c, a * min(1, u * 1.4), i.get("flip", {}).get(im, False)); s.tag(cv, nm, W / 2 + (k - (n - 1) / 2) * g, 646 + 50 * (1 - u) + (k % 2) * 96 - 48, 30, a * u)
+            if q > 0: u = out(q / .6); s.bust(cv, im, W / 2 + (k % 4 - 1.5) * g, 486 + 456 * (k // 4) + 50 * (1 - u), 296, c, a * min(1, u * 1.4), i.get("flip", {}).get(im, False)); s.tag(cv, nm, W / 2 + (k % 4 - 1.5) * g, 492 + 456 * (k // 4) + 50 * (1 - u), 36, a * u)
     def border(s, cv):             # çift altın çizgi, köşeler içe oyuk
         for m, w, r0 in ((17, 7, 30), (33, 3, 26)):
             l, t, r, b = m, m, W - m, H - m; q = r0; d = f"M{l+q} {t}H{r-q}A{q} {q} 0 0 0 {r} {t+q}V{b-q}A{q} {q} 0 0 0 {r-q} {b}H{l+q}A{q} {q} 0 0 0 {l} {b-q}V{t+q}A{q} {q} 0 0 0 {l+q} {t}Z"
@@ -415,7 +416,7 @@ class Film:
     def d_card(s, cv, t, i):       # kenardan giren büyük portre
         o = ease((t - i["t1"] + .55) / .55); u = out((t - i["t0"]) / .8); a = min(1, u * 1.5) * (1 - o); sd = i.get("side", 1); w = i.get("w", 430); x = W / 2 + sd * (W / 2 - w * .5 - 110 + 260 * (1 - u) + 120 * o); y = 850 if sd > 0 else 770
         s.bust(cv, i["img"], x, y, w * (1 + .02 * (t - i["t0"])), i.get("c", (0x9A, 0x2A, 0x2C)), a, i.get("flip", False)); s.tag(cv, i["s"], x, y + 8, 54, a)
-        if i.get("sub"): s.text(cv, i["sub"], x, y + 88, "alegreya-500-italic", 40, CREAM, a, mp=True)
+        if i.get("sub"): s.tag(cv, i["sub"], x, y + 82, 31, a, MAPINK, PAPER)
     def d_scene(s, cv, t, i):      # tam ekran sahne: yavaş kamera, sürüklenen toz, sinema kararması
         a = ease((t - i["t0"]) / i.get("fi", .6)) * (1 - ease((t - i["t1"] + i.get("fo", .6)) / i.get("fo", .6))); u = (t - i["t0"]) / (i["t1"] - i["t0"]); z = i["z"][0] + (i["z"][1] - i["z"][0]) * u; fx, fy = i.get("at", (.5, .5)); c = s.__dict__.setdefault("_sc", {}); n = i["img"]
         if n not in c: c[n] = skia.Image.open(f"{s.ep}/art/{n}.jpg")
@@ -472,13 +473,14 @@ class Film:
         for (tt, x, y, r) in i["dust"]:
             for k in range(3): s.dust(cv, x + k * 40 - 40, y + k * 26 - 20, r, (t - tt - k * .28) / 2.6, 1, int(tt * 10) + k, (0xD8, 0xD8, 0xD2) if i.get("on") == "sea" else (0xC4, 0xAE, 0x86))
         for (t0, n, x, y, c) in i["tags"]:
-            if y is None: x, y, q = s._u[x]; y = max(132, y)
-            s.tag(cv, n, min(1640, max(290, x)), y, 34, out((t - t0) / .4), CREAM, c)
+            dead = 0.
+            if y is None: bu = i["units"][x]; dead = ease((t - bu.get("die", 1e9) - 2.6) / .6) if bu.get("loss", 0) >= .75 else 0.; x, y, q = s._u[x]; y = max(176, y)
+            s.tag(cv, n, min(1610, max(310, x)), y, 34, out((t - t0) / .4) * (1 - dead), CREAM, c)
         cv.restore(); cv.drawRect(skia.Rect(0, 0, W, H), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(W / 2, H / 2), W * .62, [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(170, 0, 0, 0)], [0, .5, 1]))); cv.restore()
     def d_year(s, cv, t, i):       # sol altta büyük yıl
         ev = [e for e in i["ev"] if e[0] <= t]
         if not ev: return
-        a = env(t, i["t0"], i["t1"], .6, .5); e = ev[-1]; p = ev[-2][1] if len(ev) > 1 else e[1]; u = ease((t - e[0]) / e[2]); y = str(round(p + (e[1] - p) * u)); pre = "c. " if len(e) > 3 else ""
+        a = env(t, i["t0"], i["t1"], .6, .5) * min([1 - env(t, r["t0"], r["t1"], .4, .4) for r in s.items if r["k"] == "row"] + [1]); e = ev[-1]; p = ev[-2][1] if len(ev) > 1 else e[1]; u = ease((t - e[0]) / e[2]); y = str(round(p + (e[1] - p) * u)); pre = "c. " if len(e) > 3 else ""
         g = skia.GradientShader.MakeLinear([skia.Point(0, H - 240), skia.Point(0, H)], [skia.ColorSetARGB(0, 0, 0, 0), skia.ColorSetARGB(int(150 * a * s.cov), 0, 0, 0)]); cv.drawRect(skia.Rect(0, H - 240, W, H), skia.Paint(Shader=g))
         x = 92
         if pre: x += s.text(cv, "c.", x, H - 74, "alegreya-500-italic", 58, GOLD, a, al=0, mp=True) + 12
@@ -529,7 +531,7 @@ if __name__ == "__main__":
     if mode == "still":
         for x in sys.argv[4:]: cv2.imwrite(f"{sys.argv[2]}/st_{float(x):06.1f}.jpg", cv2.cvtColor(f.frame(float(x)), cv2.COLOR_RGBA2BGR), [1, 90])
     else:
-        i, n = int(sys.argv[4]), int(sys.argv[5]); K_ = os.environ.get("CHUNK"); N = int(f.end * FPS); a, b = N * i // n, N * (i + 1) // n
+        i, n = int(sys.argv[4]), int(sys.argv[5]); N = int(f.end * FPS); a, b = N * i // n, N * (i + 1) // n
         if mode == "range": a, b, i = i, n, int(sys.argv[6])      # range ilk son parça_no: yalnızca bir aralığı yeniden işler
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-threads", "1", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", f"{sys.argv[2]}/part{i:02d}.mp4"], stdin=subprocess.PIPE)
         for q in range(a, b): p.stdin.write(f.frame(q / FPS).tobytes())
