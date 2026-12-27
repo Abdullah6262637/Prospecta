@@ -1,7 +1,8 @@
 """Bölüm 1, açılış. (kimlik, seslendirme metni, sonraki cümleden önceki boşluk sn)"""
 VOICE, SPEED, LANG = "bm_george", 0.98, "en-gb"
 # okunuş düzeltmeleri (IPA): modelin ürettiği -> doğrusu
-IPA = {"bɪzˈantiːn": "bˈɪzəntˌaɪn", "nɪkˈiə": "naɪsˈiːə", "tˈɪmə": "tɪmˈʊə", "bˈeɪɪzˌɪd": "bˈaɪəzˌɪd", "ˈɔːhən": "ɔːhˈɑːn"}
+IPA = {"bɪzˈantiːn": "bˈɪzəntˌaɪn", "nɪkˈiə": "naɪsˈiːə", "tˈɪmə": "tɪmˈʊə", "bˈeɪɪzˌɪd": "bˈaɪəzˌɪd", "ˈɔːhən": "ɔːhˈɑːn", "mˈeɪmd": "mˈɛmɛt", "mjˈʊəɹad": "mˈʊɹad", "tʃˈaldɜːɹən": "tʃˌaldɪɹˈɑːn", "ˈɪsmeɪl": "ˌɪsmɑːˈiːl", "jˈuːzʌn hˈasən": "uːzˈʊn hasˈɑːn", "sˈɛlɪm": "sɛlˈiːm", "hˌʌnɪˈadi": "hˈʊnjɒdi", "mjˈuːsə": "mˈuːsə", "ˈɪsə": "ˈiːsɑː",
+ "dʒˈɪəstˌɪniəni": "dʒˌuːstɪnjˈɑːni", "mˈəʊhaks": "mˈəʊhɑːtʃ", "pɹɪvˈɛzə": "pɹˈɛvɪzə", "ðə mˈɔːɹə": "ðə mɔːɹˈiːə", "ˈamɐsɪə": "ɐmˈɑːsjə"}
 LINES = [
  ("vienna", "In 1683, an Ottoman army stands outside the walls of Vienna.", .25),
  ("extent", "Behind it lies an empire on three continents, from Algiers to the Persian Gulf.", .7),
@@ -31,5 +32,73 @@ LINES = [
  ("nicopolis", "In 1396, he destroys a whole crusade at Nicopolis, and tightens the noose around Constantinople.", .7),
  ("nothing", "A hundred years after Osman, it seems that nothing can stop them.", 1.1),
  ("timur", "And then, from the east, comes a man who has spent thirty years destroying empires.", .6),
- ("name", "His name is Timur.", 6.6),
+ ("name", "His name is Timur.", 2.4),
+ # --- Ankara ve kardeş kavgası
+ ("ankara", "Ankara, July 1402. Timur gets there first. He takes the water, and lets the Ottomans march in behind him, thirsty, in the summer heat.", 2.0),
+ ("defect", "Then the battle starts, and Bayezid's army comes apart. His Tatars change sides. So do the men of the Turkish principalities he swallowed. Their old masters are standing in Timur's camp.", 1.6),
+ ("captive", "Among the last to hold are his Serbian vassals. By nightfall, the Thunderbolt is a prisoner. Within a year, he is dead.", 2.2),
+ ("undone", "Timur hands the principalities back to their old rulers, and goes home. A hundred years of work, broken in one afternoon.", 1.4),
+ ("brothers", "And Bayezid's sons go to war with each other. Suleyman holds Europe. Isa holds Bursa. Mehmed holds Amasya, in the hills.", .6),
+ ("eleven", "It takes eleven years. Isa falls first. Then Musa, a fourth brother, takes Europe from Suleyman. And in 1413, Mehmed defeats Musa, and stands alone.", 1.5),
+ ("why", "The state survives. The people who run it, its judges, its cavalry, its Janissaries, need one sultan, not four.", 1.2),
+ # --- II. Murad
+ ("murad", "Mehmed's son, Murad the Second, takes the lost ground back, piece by piece.", .5),
+ ("thess", "Thessalonica, in 1430. Serbia, in 1439.", .8),
+ ("janissary", "At the heart of his army stand the Janissaries. They are taken as boys from Christian families, converted, and trained to serve one man. They will be the best infantry in Europe for the next hundred and fifty years.", 1.0),
+ ("hunyadi", "Then he meets John Hunyadi, a Hungarian commander who beats Ottoman armies in the field, and pushes them back through the snow of the Balkans.", .7),
+ ("abdicate", "In 1444, Murad makes peace, and does something strange. He steps down, and leaves the throne to his son. The boy is twelve.", .8),
+ ("crusade", "Europe sees its chance. A crusade marches down the Danube, towards the Black Sea.", .6),
+ ("varna", "Murad comes back to lead the army. At Varna, the young king of Poland and Hungary charges straight at him, with a few hundred knights. He is killed in front of the Janissaries.", 2.6),
+ ("kosovo2", "Four years later, Hunyadi tries again, on the old field of Kosovo. He loses too. After that, no crusade comes to save Constantinople.", 2.0),
+ # --- 1453
+ ("boy", "In 1451, the boy becomes sultan for the second time. He is eighteen now. And he wants one thing.", 1.8),
+ ("city", "Constantinople. Its walls have stopped almost everyone for a thousand years. But behind them, only about seven thousand people are left who can fight.", .8),
+ ("castle", "First, Mehmed builds a castle on the Bosphorus, in about four months. Now he decides who sails through.", .7),
+ ("cannon", "Then a gun founder called Orban makes him a cannon so big that it takes sixty oxen to move it.", 1.0),
+ ("siege", "In April 1453, the guns open fire. By day, they break the wall. By night, the defenders fill the gaps with earth and barrels.", 1.6),
+ ("chain", "The harbour should be the weak side. But a great chain closes it, and the Ottoman ships cannot get in.", .8),
+ ("fleet", "Four big Christian ships, full of grain and weapons, fight their way in through the whole Ottoman fleet. The sultan is so angry that he rides his horse into the sea.", 1.4),
+ ("ships", "So on the twenty-second of April, they go around. Some seventy ships are dragged over the hill on greased logs, and down into the harbour, behind the chain.", 1.6),
+ ("assault", "On the twenty-ninth of May, before dawn, he sends everyone. Two waves break on the wall. The third is the Janissaries.", 2.2),
+ ("fall", "Giustiniani, the man holding the defence together, is wounded, and carried away. The line cracks. The last emperor, Constantine, goes into the fight, and is never seen again.", 3.0),
+ ("after", "The army sacks the city. Then Mehmed makes it his capital, and starts to fill it with people: Turks, Greeks, Armenians, and later, Jews from Spain.", 1.6),
+ # --- Fatih'in seferleri
+ ("conqueror", "He is twenty-one years old. They call him the Conqueror. And he has barely started.", .8),
+ ("belgrade", "Not everything falls. In 1456, at Belgrade, an old Hunyadi throws him back from the walls.", 1.8),
+ ("list", "But Serbia does. Then the Morea. Then Trebizond, the last piece of Byzantium. Then Bosnia.", 1.8),
+ ("vlad", "In Wallachia, Vlad the Impaler attacks his camp in the dark, and leaves a forest of stakes beside the road. Mehmed puts his own man on the throne anyway.", 1.2),
+ ("otluk", "In the east, in 1473, the horsemen of Uzun Hasan ride against his cannon and handguns. It is over in a day.", 2.2),
+ ("otranto", "In 1480, his men even land in Italy. A year later he dies, and they go home.", 2.2),
+ # --- Yavuz
+ ("selim", "His grandson, Selim, takes the throne by force, from his own father. History calls him the Grim.", .7),
+ ("ismail", "In Persia, a young shah called Ismail has built an empire in ten years. His followers think he is holy. And many of them live on Selim's side of the border.", .8),
+ ("chaldiran", "At Chaldiran, in 1514, Ismail's cavalry charges a wall of chained wagons and guns. The shah barely gets away.", 2.6),
+ ("mamluk", "Then Selim turns south, to the Mamluks, who rule Egypt, Syria, and the holy cities.", .7),
+ ("dabiq", "Near Aleppo, in 1516, their old sultan dies on the field.", 2.0),
+ ("cairo", "Selim's army crosses the Sinai. By the spring of 1517, Cairo is his, and Mecca accepts his rule.", 1.6),
+ ("double", "He rules for only eight years. No sultan before him has added so much land.", 2.0),
+ # --- Kanuni
+ ("suleiman", "And then comes his son, Suleiman. Europe will call him the Magnificent. His own people call him the Lawgiver.", .8),
+ ("early", "In 1521, he takes Belgrade, where the Conqueror failed. A year later, he takes Rhodes from the Knights.", 1.6),
+ ("mohacs", "At Mohacs, in 1526, the army of Hungary is destroyed in about two hours. Its young king drowns in a stream, trying to escape.", 2.4),
+ ("vienna1", "Three years later, Suleiman stands at Vienna. But it has rained for weeks, and his heaviest guns are stuck far behind. In the middle of October, he turns back.", 1.8),
+ ("baghdad", "He goes east instead, and takes Baghdad.", 1.6),
+ ("sea", "At sea he has Barbarossa, a corsair turned admiral. At Preveza, in 1538, he beats the combined fleets of Venice, Spain, and the Pope.", 2.6),
+ ("sinan", "At home, he rewrites the law, and his architect, Sinan, fills the capital with domes.", 1.2),
+ ("peak", "This is the empire at its height. From Buda to Baghdad, from Algiers to the Red Sea.", 2.2),
+ # --- sorunun cevabı
+ ("answer", "So how did the smallest player end up owning the map?", 1.4),
+ ("ansa", "The address helped. A weak neighbour, and a steady stream of men looking for land.", .8),
+ ("ansb", "So did the habit of using whoever was useful. Serbian vassals. A foreign gun maker. Boys taken from Christian villages in the Balkans, and raised to be generals and viziers.", 1.4),
+ ("ansc", "And for almost three hundred years, one capable ruler followed another. That is not a plan. That is luck. And luck runs out.", 1.6),
+ # --- 1566-1683
+ ("malta", "In 1565, Suleiman sends a great fleet to Malta. A few hundred knights, and a few thousand islanders, hold out for almost four months. The fleet goes home.", 1.2),
+ ("death", "Suleiman dies in 1566, on campaign in Hungary. His vizier hides it from the army for weeks.", 1.6),
+ ("lepanto", "In 1571, the fleet is smashed at Lepanto. Within a year, they build a new one. The empire is still enormous, and still growing. But its enemies are learning.", 2.4),
+ ("return", "Which brings us back to where we started.", 1.2),
+ ("vienna2", "Vienna, 1683. For two months, the grand vizier Kara Mustafa digs under the walls. The city is close to falling.", .8),
+ ("relief", "Then, on the twelfth of September, an army comes over the hills behind him. Austrians, Germans, and the king of Poland, with thousands of horsemen.", .6),
+ ("charge", "They ride down into the Ottoman camp, in one of the largest cavalry charges in history.", 3.0),
+ ("retreat", "Sixteen years later, most of Hungary is gone. The empire will live for two more centuries. But it will never stand here again.", 2.0),
+ ("last", "It all began with one small clan, on a patch of hills. And a very good address.", 7.0),
 ]

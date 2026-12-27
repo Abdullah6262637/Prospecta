@@ -23,5 +23,5 @@ def sdf(g, grow=0.):
 if __name__ == "__main__":
     names = [(t, k) for t, v in TRACKS.items() for k in v]
     out = np.lib.format.open_memmap(f"{D}/sdf.npy", "w+", np.int16, (len(names), H, W))
-    for i, (t, k) in enumerate(names): out[i] = sdf(TRACKS[t][k], 0 if t == "ottoman" else 7)      # komşular biraz büyür, aralarında boşluk kalmaz
+    for i, (t, k) in enumerate(names): out[i] = sdf(TRACKS[t][k], 0 if t in ("ottoman", "suley", "isa", "mehmed1", "musa") else 7)      # komşular biraz büyür, aralarında boşluk kalmaz
     open(f"{D}/sdf.txt", "w").write("\n".join(f"{t}/{k}" for t, k in names)); print(len(names), W, H)
